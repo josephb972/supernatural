@@ -4,7 +4,7 @@ Update after every step. Next unchecked item is where to continue.
 
 ## Phase 0: Foundation
 - [x] 0.1 Product brief, CLAUDE.md, PROGRESS.md
-- [ ] 0.2 Technology decision (`docs/decisions/0001-platform.md`)
+- [x] 0.2 Technology decision (`docs/decisions/0001-platform.md`): Expo + TypeScript + SQLite
 
 ## Phase 1: Scaffold and design system
 - [ ] 1.1 Project scaffold (Expo, TypeScript, expo-router, lint, tests, CI)
@@ -39,3 +39,4 @@ Update after every step. Next unchecked item is where to continue.
 
 ## Log
 - Phase 0.1: wrote CLAUDE.md and PROGRESS.md. No app code yet.
+- Phase 0.2: recorded platform decision (Expo + TypeScript + SQLite, offline-first).

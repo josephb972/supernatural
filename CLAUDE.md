@@ -43,7 +43,7 @@ Design tokens (from the concept): background `#F7F2EA`, ink `#1E2A32`, muted `#5
 
 ## Coding conventions
 
-- Stack (pending Prompt 0.2, suggested): Expo + React Native + TypeScript (strict), expo-router, expo-sqlite (offline-first), Jest + React Native Testing Library.
+- Stack (decided in docs/decisions/0001-platform.md): Expo + React Native + TypeScript (strict), expo-router, expo-sqlite (offline-first), Jest + React Native Testing Library.
 - Layout: `app/`, `src/features/{checkin,plan,pain,insights,passport}`, `src/db`, `src/ui`, `src/lib`.
 - Domain logic (plan engine, insights rules) is **pure, deterministic TypeScript** with table-driven tests; UI stays thin.
 - Typed repository layer over SQLite; migrations for every schema change.
