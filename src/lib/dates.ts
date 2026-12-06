@@ -30,3 +30,26 @@ export function addDays(day: DayString, delta: number): DayString {
 export function lastDaysRange(today: DayString, n: number): { from: DayString; to: DayString } {
   return { from: addDays(today, -(n - 1)), to: today };
 }
+
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "Sunday 6 December". No Intl, so it renders the same on every engine. */
+export function formatDayLong(day: DayString): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${WEEKDAYS[weekday]} ${d} ${MONTHS[m - 1]}`;
+}

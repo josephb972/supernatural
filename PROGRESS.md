@@ -15,7 +15,7 @@ Update after every step. Next unchecked item is where to continue.
 - [x] 2.2 Repositories with tests, JSON export/import. Pending: expo-sqlite adapter (`src/db/expo.ts`) has not run on a device yet
 
 ## Phase 3: Features
-- [ ] 3.1 Morning check-in
+- [x] 3.1 Morning check-in. Pending: visual and screen-reader check on a device
 - [ ] 3.2 Pain log (30-second form)
 - [ ] 3.3 Plan engine (pure, tested)
 - [ ] 3.4 Plan screen
@@ -45,3 +45,4 @@ Update after every step. Next unchecked item is where to continue.
 - Phase 2.1: wrote docs/data-model.md (ER diagram, SQL schema, field rationale, 8 decisions to approve). Stopped before 2.2 on purpose: the prompt requires approval before code.
 - Phase 2.1: data model approved (all 8 decisions).
 - Phase 2.2: migrations (user_version, transactional), 10 typed repositories, daily aggregates, JSON export/import (all-or-nothing, settings excluded), erase-all. 164 tests; src/db coverage 100% statements / 98.6% branches (CI enforces 90%). Tests run on real SQLite via node:sqlite. Plan items have no delete method (moved, never deleted).
+- Phase 3.1: check-in screen on the Today tab (3 ScalePills rows, mode summary card, Build/Update my day, flare link saves energy=1, edits today's answer and keeps sleep/notes). Added `RepositoriesProvider` (injectable repos + clock; root layout opens the DB via `openLumen`, shows a kind message if it fails) and `src/features/plan/modes.ts` (mode names, budgets, copy; reused by the engine). Decisions: pills start pre-selected as in the concept (energy 2, body 2, mind 3) and nothing is saved until she taps a button; mode preview uses energy only (the engine in 3.3 adds pain and sleep). 181 tests. Not verified on a device: layout at large font scale, TalkBack/VoiceOver order, `openLumen` on a real phone.

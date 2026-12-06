@@ -1,5 +1,8 @@
-import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { useRouter } from 'expo-router';
+
+import { CheckInScreen } from '@/features/checkin';
 
 export default function TodayScreen() {
-  return <PlaceholderScreen title="Today" hint="The morning check-in arrives in Prompt 3.1." />;
+  const router = useRouter();
+  return <CheckInScreen onDone={() => router.push('/plan')} />;
 }

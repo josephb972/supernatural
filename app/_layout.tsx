@@ -6,7 +6,12 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+
+import type { Repositories } from '@/db';
+import { openLumen } from '@/db/expo';
+import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { RepositoriesProvider } from '@/lib/repositories';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -15,20 +20,36 @@ export default function RootLayout() {
     AtkinsonHyperlegible_400Regular,
     AtkinsonHyperlegible_700Bold,
   });
+  const [repos, setRepos] = useState<Repositories | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    openLumen()
+      .then(setRepos)
+      .catch(() => setFailed(true)); // no details: error text must never carry health data
+  }, []);
 
   useEffect(() => {
     // If the font fails to load we still show the app (system font) rather than block.
-    if (loaded || error) SplashScreen.hideAsync().catch(() => {});
-  }, [loaded, error]);
+    if ((loaded || error) && (repos || failed)) SplashScreen.hideAsync().catch(() => {});
+  }, [loaded, error, repos, failed]);
 
   if (!loaded && !error) return null;
+  if (!repos) {
+    return failed ? (
+      <PlaceholderScreen
+        title="Lumen could not open your data"
+        hint="Nothing has been deleted. Please close and reopen the app."
+      />
+    ) : null;
+  }
 
   return (
-    <>
+    <RepositoriesProvider repos={repos}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="log" options={{ presentation: 'modal' }} />
       </Stack>
-    </>
+    </RepositoriesProvider>
   );
 }
