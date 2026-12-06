@@ -9,6 +9,7 @@ module.exports = {
     '!src/**/index.ts',
     '!src/db/expo.ts', // expo-sqlite adapter: thin, exercised on device
     '!src/db/testing/seed.ts',
+    '!src/features/plan/testing.ts',
   ],
   // Prompt 2.2: 90%+ coverage on the data layer.
   coverageThreshold: {

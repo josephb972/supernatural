@@ -53,3 +53,9 @@ export function formatDayLong(day: DayString): string {
   const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return `${WEEKDAYS[weekday]} ${d} ${MONTHS[m - 1]}`;
 }
+
+/** Local midnight at the start of a day string, as epoch ms. */
+export function localStartOfDay(day: DayString): EpochMs {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  return new Date(y, m - 1, d).getTime();
+}
