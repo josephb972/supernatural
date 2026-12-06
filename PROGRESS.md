@@ -7,7 +7,7 @@ Update after every step. Next unchecked item is where to continue.
 - [x] 0.2 Technology decision (`docs/decisions/0001-platform.md`): Expo + TypeScript + SQLite
 
 ## Phase 1: Scaffold and design system
-- [ ] 1.1 Project scaffold (Expo, TypeScript, expo-router, lint, tests, CI)
+- [x] 1.1 Project scaffold (Expo, TypeScript, expo-router, lint, tests, CI). Pending: confirm CI green on GitHub and app runs on a device
 - [ ] 1.2 Design tokens and base components (gallery, contrast check)
 
 ## Phase 2: Data layer
@@ -40,3 +40,4 @@ Update after every step. Next unchecked item is where to continue.
 ## Log
 - Phase 0.1: wrote CLAUDE.md and PROGRESS.md. No app code yet.
 - Phase 0.2: recorded platform decision (Expo + TypeScript + SQLite, offline-first).
+- Phase 1.1: Expo SDK 58 + expo-router scaffold, ESLint (with a11y rules), Prettier, Jest + RNTL, CI workflow. Local lint, typecheck, tests green; Android bundle exports. `.npmrc` sets legacy-peer-deps because eslint-plugin-react-native-a11y does not yet declare ESLint 9 support.
