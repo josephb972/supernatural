@@ -48,7 +48,14 @@ export default function RootLayout() {
     <RepositoriesProvider repos={repos}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="log" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="log"
+          options={{
+            presentation: 'formSheet',
+            sheetAllowedDetents: [0.92],
+            sheetGrabberVisible: true,
+          }}
+        />
       </Stack>
     </RepositoriesProvider>
   );

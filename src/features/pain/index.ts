@@ -1,1 +1,1 @@
-export {};
+export { PainLogScreen } from './PainLogScreen';
