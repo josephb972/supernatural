@@ -11,7 +11,7 @@ Update after every step. Next unchecked item is where to continue.
 - [x] 1.2 Design tokens and base components (gallery, contrast check). Pending: visual check of /dev/gallery on a device
 
 ## Phase 2: Data layer
-- [ ] 2.1 Data model (schema approved before code)
+- [ ] 2.1 Data model: design drafted in docs/data-model.md, **awaiting your approval** (no code yet)
 - [ ] 2.2 Repositories with tests, JSON export/import
 
 ## Phase 3: Features
@@ -42,3 +42,4 @@ Update after every step. Next unchecked item is where to continue.
 - Phase 0.2: recorded platform decision (Expo + TypeScript + SQLite, offline-first).
 - Phase 1.1: Expo SDK 58 + expo-router scaffold, ESLint (with a11y rules), Prettier, Jest + RNTL, CI workflow. Local lint, typecheck, tests green; Android bundle exports. `.npmrc` sets legacy-peer-deps because eslint-plugin-react-native-a11y does not yet declare ESLint 9 support.
 - Phase 1.2: tokens, Atkinson Hyperlegible, 9 base components, hidden /dev/gallery (dev builds only), contrast test + docs/contrast-report.md (all pairs pass, lowest text ratio 4.65:1). 56 tests green; Android bundle exports.
+- Phase 2.1: wrote docs/data-model.md (ER diagram, SQL schema, field rationale, 8 decisions to approve). Stopped before 2.2 on purpose: the prompt requires approval before code.
