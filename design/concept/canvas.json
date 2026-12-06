@@ -1,0 +1,100 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-06T19:50:00Z"
+ },
+ "title": "Lumen \u2013 Daily Health & Energy Companion (App Concept)",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 \u00b7 Morning check-in",
+   "is_interactive": true
+  },
+  "Plan.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 1010,
+   "title": "2 \u00b7 Your plan, rebuilt around your energy (try the modes)",
+   "is_interactive": true
+  },
+  "LogPain.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 1340,
+   "title": "3 \u00b7 Log pain in about 30 seconds"
+  },
+  "Insights.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 1060,
+   "title": "4 \u00b7 Patterns"
+  },
+  "Passport.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 1200,
+   "title": "5 \u00b7 Medical passport"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Plan.dc.html",
+  "LogPain.dc.html",
+  "Insights.dc.html",
+  "Passport.dc.html"
+ ],
+ "notes": {
+  "title": {
+   "x": 0,
+   "y": -300,
+   "kind": "title1",
+   "maxW": 2270,
+   "text": "Lumen: track your pain, check in with your energy, and let the day rebuild around you"
+  },
+  "s1": {
+   "x": 0,
+   "y": 1480,
+   "w": 420,
+   "text": "TRACK. Pain by place, type, strength and duration, plus mood, all in under a minute. Voice input for bad days.",
+   "fill": "teal",
+   "size": "m"
+  },
+  "s2": {
+   "x": 470,
+   "y": 1480,
+   "w": 420,
+   "text": "PLAN. A daily check-in on energy, body and mind re-sorts the calendar into Rest, Gentle, Steady or Full. Things are moved, never lost.",
+   "fill": "orange",
+   "size": "m"
+  },
+  "s3": {
+   "x": 940,
+   "y": 1480,
+   "w": 420,
+   "text": "REPORT. Every log builds a medical passport and a one-page summary, ready to show any specialist in seconds.",
+   "fill": "purple",
+   "size": "m"
+  },
+  "s4": {
+   "x": 1410,
+   "y": 1480,
+   "w": 420,
+   "text": "KIND BY DESIGN. Large touch targets, a hyperlegible font, high contrast, no streak guilt, no red-only signals. Colour is always paired with a number or label.",
+   "fill": "blue",
+   "size": "m"
+  }
+ },
+ "designSystems": []
+}
