@@ -6,10 +6,12 @@
     "@expo-google-fonts/atkinson-hyperlegible": "^0.4.1",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "^58.0.9",
     "expo-font": "~58.0.12",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.34",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "^58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "react": "19.3.0",
@@ -25,6 +27,7 @@
     "@react-native/jest-preset": "^0.88.1",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.7",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "^58.0.4",
@@ -46,7 +49,8 @@
     "test": "jest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "test:coverage": "jest --coverage"
   },
   "private": true
 }

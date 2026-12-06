@@ -11,8 +11,8 @@ Update after every step. Next unchecked item is where to continue.
 - [x] 1.2 Design tokens and base components (gallery, contrast check). Pending: visual check of /dev/gallery on a device
 
 ## Phase 2: Data layer
-- [ ] 2.1 Data model: design drafted in docs/data-model.md, **awaiting your approval** (no code yet)
-- [ ] 2.2 Repositories with tests, JSON export/import
+- [x] 2.1 Data model (approved, docs/data-model.md)
+- [x] 2.2 Repositories with tests, JSON export/import. Pending: expo-sqlite adapter (`src/db/expo.ts`) has not run on a device yet
 
 ## Phase 3: Features
 - [ ] 3.1 Morning check-in
@@ -43,3 +43,5 @@ Update after every step. Next unchecked item is where to continue.
 - Phase 1.1: Expo SDK 58 + expo-router scaffold, ESLint (with a11y rules), Prettier, Jest + RNTL, CI workflow. Local lint, typecheck, tests green; Android bundle exports. `.npmrc` sets legacy-peer-deps because eslint-plugin-react-native-a11y does not yet declare ESLint 9 support.
 - Phase 1.2: tokens, Atkinson Hyperlegible, 9 base components, hidden /dev/gallery (dev builds only), contrast test + docs/contrast-report.md (all pairs pass, lowest text ratio 4.65:1). 56 tests green; Android bundle exports.
 - Phase 2.1: wrote docs/data-model.md (ER diagram, SQL schema, field rationale, 8 decisions to approve). Stopped before 2.2 on purpose: the prompt requires approval before code.
+- Phase 2.1: data model approved (all 8 decisions).
+- Phase 2.2: migrations (user_version, transactional), 10 typed repositories, daily aggregates, JSON export/import (all-or-nothing, settings excluded), erase-all. 164 tests; src/db coverage 100% statements / 98.6% branches (CI enforces 90%). Tests run on real SQLite via node:sqlite. Plan items have no delete method (moved, never deleted).

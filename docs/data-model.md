@@ -1,6 +1,8 @@
-# Data model (Prompt 2.1): proposal, awaiting approval
+# Data model (Prompt 2.1)
 
-Status: **draft for approval. No code has been written for this.**
+Status: **approved (all 8 decisions) and implemented in Prompt 2.2** (`src/db`).
+
+Implementation notes: `setting` is excluded from the JSON export (device-local; a file must not be able to turn off the biometric lock). A pain entry requires at least one region (enforced in the repository). Plan items have no delete method by design.
 
 Storage: SQLite on device via `expo-sqlite`, behind a typed repository layer (`src/db`). Nothing here leaves the device.
 

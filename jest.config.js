@@ -2,5 +2,14 @@ module.exports = {
   preset: 'jest-expo',
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testPathIgnorePatterns: ['/node_modules/', '/dist/'],
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/index.ts'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/index.ts',
+    '!src/db/expo.ts', // expo-sqlite adapter: thin, exercised on device
+    '!src/db/testing/seed.ts',
+  ],
+  // Prompt 2.2: 90%+ coverage on the data layer.
+  coverageThreshold: {
+    './src/db/': { statements: 90, branches: 90, functions: 90, lines: 90 },
+  },
 };
