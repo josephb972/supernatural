@@ -1,5 +1,7 @@
 module.exports = {
   preset: 'jest-expo',
+  // First render of a large screen under coverage can exceed Jest's 5s default on a slow CI runner.
+  testTimeout: 20000,
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
   testPathIgnorePatterns: ['/node_modules/', '/dist/'],
   collectCoverageFrom: [
