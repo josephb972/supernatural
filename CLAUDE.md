@@ -49,6 +49,8 @@ Design tokens (from the concept): background `#F7F2EA`, ink `#1E2A32`, muted `#5
 - Typed repository layer over SQLite; migrations for every schema change.
 - No colour-only meaning, no hard-coded colours outside design tokens, no magic numbers for touch targets.
 - User-facing strings are plain, short, kind; keep them centralised for review.
+- Tests: React Native Testing Library 14 is async (`await render(...)`, `await fireEvent...`). Group containers (radiogroup) are not `accessible`, so children stay reachable by screen readers.
+- Control outlines use `colors.controlBorder` (3:1), never `colors.border` (decorative only).
 - Lint, typecheck and tests must pass before every commit.
 
 ## How we work
