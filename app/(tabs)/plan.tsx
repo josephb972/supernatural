@@ -1,7 +1,8 @@
-import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { useRouter } from 'expo-router';
 
-export default function PlanScreen() {
-  return (
-    <PlaceholderScreen title="Plan" hint="The energy-based plan arrives in Prompts 3.3 and 3.4." />
-  );
+import { PlanScreen } from '@/features/plan';
+
+export default function PlanRoute() {
+  const router = useRouter();
+  return <PlanScreen onOpenCheckIn={() => router.push('/today')} />;
 }

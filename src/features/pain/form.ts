@@ -8,6 +8,7 @@ import type {
   Scale5,
 } from '@/db/models';
 import type { PainEntryInput } from '@/db';
+import { formatClock } from '@/lib/dates';
 import { painLabel } from '@/ui/PainStrength';
 
 import { painStrings as t } from './strings';
@@ -130,7 +131,4 @@ export function whenOptions(now: EpochMs): WhenOption[] {
   ];
 }
 
-export function formatClock(ms: EpochMs): string {
-  const d = new Date(ms);
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
+export { formatClock };

@@ -63,6 +63,16 @@ describe('CheckInScreen', () => {
     expect(await repos.checkIns.get(TODAY)).toMatchObject({ energy: 4, body: 5, mind: 1 });
   });
 
+  it('building the day again forgets a mode picked earlier on the plan screen', async () => {
+    const { repos, onDone } = await setup({ energy: 3 });
+    await repos.settings.set(`plan.override.${TODAY}`, 'rest');
+    await repos.settings.set(`plan.pinned.${TODAY}`, '["x"]');
+    await fireEvent.press(screen.getByRole('button', { name: 'Update my day' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(await repos.settings.get(`plan.override.${TODAY}`)).toBeNull();
+    expect(await repos.settings.get(`plan.pinned.${TODAY}`)).toBeNull();
+  });
+
   it('flare link saves energy 1 and keeps the other answers', async () => {
     const { repos, onDone } = await setup();
     await fireEvent.press(screen.getByLabelText(/^Mind 5 of 5/));

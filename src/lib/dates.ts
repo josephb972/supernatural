@@ -59,3 +59,9 @@ export function localStartOfDay(day: DayString): EpochMs {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   return new Date(y, m - 1, d).getTime();
 }
+
+/** "09:05" in the user's local time. */
+export function formatClock(ms: EpochMs): string {
+  const d = new Date(ms);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}

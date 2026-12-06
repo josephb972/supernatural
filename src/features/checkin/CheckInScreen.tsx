@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { CheckIn, Scale5 } from '@/db/models';
+import { clearChoices } from '@/features/plan/state';
 import { MODE_BUDGET, MODE_NAME, MODE_TEXT, modeForEnergy } from '@/features/plan/modes';
 import { formatDayLong } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
@@ -26,7 +27,8 @@ type Props = {
 };
 
 export function CheckInScreen({ onDone }: Props) {
-  const { checkIns } = useRepositories();
+  const repos = useRepositories();
+  const { checkIns } = repos;
   const today = useToday();
   const [existing, setExisting] = useState<CheckIn | null>(null);
   const [answers, setAnswers] = useState<Answers>(DEFAULTS);
@@ -69,6 +71,7 @@ export function CheckInScreen({ onDone }: Props) {
         sleepHours: existing?.sleepHours ?? null,
         notes: existing?.notes ?? null,
       });
+      await clearChoices(repos, today);
       onDone();
     } catch {
       setMessage(t.saveError);

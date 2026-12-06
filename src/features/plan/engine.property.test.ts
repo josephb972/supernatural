@@ -76,6 +76,7 @@ function randomCase(seed: number) {
       items,
       backlog,
       modeOverride: override,
+      pinned: items.filter(() => r.chance(0.1)).map((i) => i.id),
       ...(r.chance(0.2) ? { from: base + r.int(8, 18) * 60 * MIN } : {}),
     }),
   };
@@ -120,7 +121,10 @@ describe(`engine properties over ${CASES} random days`, () => {
       if (res.overBudgetByEssentials) {
         // Fixed items alone are over budget: everything that can move has moved (or costs nothing).
         if (c.in.from === undefined) {
-          for (const i of res.items.filter((x) => !x.essential && x.kind !== 'rest')) {
+          const pinned = c.in.pinned ?? [];
+          for (const i of res.items.filter(
+            (x) => !x.essential && x.kind !== 'rest' && !pinned.includes(x.id),
+          )) {
             expect(i.costPoints).toBe(0);
           }
         }
@@ -148,6 +152,12 @@ describe(`engine properties over ${CASES} random days`, () => {
         expect(out).toBeDefined();
         expect(out!.status).not.toBe('shortened');
         expect(out!.costPoints).toBe(src.costPoints);
+      }
+      for (const id of c.in.pinned ?? []) {
+        const src = c.items.find((i) => i.id === id)!;
+        if (src.day !== DAY && src.originDay === DAY && c.in.from !== undefined) continue;
+        if (src.day !== DAY && src.originDay !== DAY) continue;
+        expect(res.items.find((i) => i.id === id)).toBeDefined();
       }
     });
   });

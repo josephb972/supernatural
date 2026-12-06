@@ -64,6 +64,8 @@ export interface EngineInput {
   modeOverride?: DayMode;
   /** Only re-plan from this time on; earlier items are left exactly as they are. */
   from?: EpochMs;
+  /** Items she chose to keep (e.g. after undoing a move). They stay, like essentials. */
+  pinned?: readonly string[];
 }
 
 export interface PlannedItem {
@@ -93,7 +95,7 @@ export interface EngineResult {
   /** budget - reserve: the most that non-essential items may use. */
   usable: number;
   used: number;
-  /** True when essentials alone use more than `usable` (they are still all kept). */
+  /** True when the items that must stay (essentials, pinned) use more than `usable`; they are all still kept. */
   overBudgetByEssentials: boolean;
   /** On `day`, ordered by start time (untimed last). Includes rest blocks. */
   items: PlannedItem[];
@@ -168,6 +170,9 @@ const minutes = (ms: number) => Math.round(ms / MIN);
 
 export function planDay(input: EngineInput): EngineResult {
   const { day, startOfDay, checkIn } = input;
+  const pinned = new Set(input.pinned ?? []);
+  /** Essentials and items she chose to keep: never shortened, moved or dropped. */
+  const isFixed = (i: PlanItem) => isEssential(i) || pinned.has(i.id);
   const dayStart = startOfDay(day);
   const moveTo = input.moveTo ?? addDays(day, 1);
   const at = (min: number) => dayStart + min * MIN;
@@ -226,14 +231,14 @@ export function planDay(input: EngineInput): EngineResult {
 
   const onDay = () => work.filter((w) => !w.movedTo);
   const fixedCost = work
-    .filter((w) => !w.movedTo && (w.frozen || isEssential(w.src) || w.src.kind === 'rest'))
+    .filter((w) => !w.movedTo && (w.frozen || isFixed(w.src) || w.src.kind === 'rest'))
     .reduce((s, w) => s + w.cost, 0);
   const overBudgetByEssentials = fixedCost > usable;
   let remaining = Math.max(0, usable - fixedCost);
 
   // ---- Fit to budget: keep, shorten, or move. Nothing is deleted. ----
   const cands = work
-    .filter((w) => !w.frozen && !isEssential(w.src) && w.src.kind !== 'rest')
+    .filter((w) => !w.frozen && !isFixed(w.src) && w.src.kind !== 'rest')
     .sort(byPlan);
   const moveItem = (w: W) => {
     // A moved item goes back to its original cost and length, even if it was shortened first.
@@ -293,7 +298,7 @@ export function planDay(input: EngineInput): EngineResult {
   };
   const untimed = onDay()
     .filter((w) => w.start === null && !w.frozen)
-    .sort((a, b) => Number(isEssential(b.src)) - Number(isEssential(a.src)) || byPlan(a, b));
+    .sort((a, b) => Number(isFixed(b.src)) - Number(isFixed(a.src)) || byPlan(a, b));
   for (const w of untimed) {
     const dur = w.src.kind === 'rest' ? REST_MIN : DEFAULT_TASK_MIN;
     const s = findSlot(dur);
@@ -336,7 +341,7 @@ export function planDay(input: EngineInput): EngineResult {
   const notes: string[] = [];
   const rests: W[] = [];
   const canAdjust = (w: W) =>
-    !w.frozen && !isEssential(w.src) && w.src.kind !== 'event' && w.src.kind !== 'rest';
+    !w.frozen && !isFixed(w.src) && w.src.kind !== 'event' && w.src.kind !== 'rest';
   const canShortenTime = (w: W) =>
     canAdjust(w) &&
     w.src.kind === 'task' &&
@@ -526,7 +531,7 @@ function buildWhy(a: {
   }
   if (a.overBudgetByEssentials) {
     out.push(
-      `Your essentials alone use ${a.fixedCost} of ${a.usable} points, so they are all kept and everything else moves.`,
+      `The items that stay (essentials and ones you chose to keep) use ${a.fixedCost} of ${a.usable} points, so everything else moves.`,
     );
   }
   const changes: string[] = [];

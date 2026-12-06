@@ -108,7 +108,7 @@ describe('essential items are always kept', () => {
     expect(r.overBudgetByEssentials).toBe(true);
     expect(ids(r)).toEqual(expect.arrayContaining(['e1', 'e2', 'e3']));
     expect(r.moved.map((m) => m.id)).toEqual(['t']);
-    expect(r.why).toContain('Your essentials alone use 6 of 4 points');
+    expect(r.why).toContain('(essentials and ones you chose to keep) use 6 of 4 points');
   });
 });
 
@@ -378,6 +378,27 @@ describe('untimed items get a slot', () => {
     const task = item({ id: 't' });
     const r = planDay(input({ modeOverride: 'steady', items: [blocker, task] }));
     expect(r.items.find((i) => i.id === 't')!.startAt).toBeNull();
+  });
+});
+
+describe('pinned items (kept by her choice)', () => {
+  const ev = item({ id: 'p', kind: 'event', costPoints: 6, startAt: at(14), endAt: at(15) });
+  const task = item({ id: 'q', costPoints: 6, startAt: at(10), endAt: at(11) });
+
+  it('stay put even when they do not fit, and are flagged as over budget', () => {
+    const plain = planDay(input({ modeOverride: 'rest', items: [ev, task] }));
+    expect(plain.moved.map((m) => m.id)).toEqual(['p']);
+    expect(statusOf(plain, 'q')).toBe('shortened');
+    const r = planDay(input({ modeOverride: 'rest', items: [ev, task], pinned: ['p'] }));
+    expect(statusOf(r, 'p')).toBe('kept');
+    expect(r.items.find((i) => i.id === 'p')!.essential).toBe(false);
+    expect(r.overBudgetByEssentials).toBe(true);
+    expect(r.moved.map((m) => m.id)).toEqual(['q']);
+  });
+
+  it('are never shortened', () => {
+    const r = planDay(input({ modeOverride: 'rest', items: [task], pinned: ['q'] }));
+    expect(r.items[0]).toMatchObject({ status: 'kept', costPoints: 6 });
   });
 });
 
