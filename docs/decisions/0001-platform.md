@@ -1,6 +1,6 @@
 # 0001: Platform choice
 
-Status: proposed (awaiting approval)
+Status: accepted (2026-12-06)
 Date: 2026-12-06
 
 ## Context
