@@ -22,12 +22,12 @@ async function open() {
 }
 
 describe('FeedbackScreen', () => {
-  it('is kind: three questions, all optional, no streak or reminder', async () => {
+  it('is kind: three questions, all optional, nothing to keep up, no reminder', async () => {
     await open();
     expect(
       screen.getByText(/only if you feel like it. Skipping a day is completely fine/),
     ).toBeTruthy();
-    expect(screen.getByText(/no streak and no reminder/)).toBeTruthy();
+    expect(screen.getByText(/nothing to keep up and no reminder/)).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(/missed|overdue|failed|you should/i);
     expect(
       screen.getAllByRole('header').filter((h) => /^\d\./.test(String(h.props.children))),

@@ -2,7 +2,7 @@
 export const feedbackStrings = {
   title: 'Pilot feedback',
   intro:
-    'Three quick questions, only if you feel like it. Skipping a day is completely fine. There is no streak and no reminder.',
+    'Three quick questions, only if you feel like it. Skipping a day is completely fine. There is nothing to keep up and no reminder.',
   q1: {
     heading: '1. How did Lumen feel to use today?',
     labels: ['Very hard', 'Hard', 'Okay', 'Easy', 'Very easy'] as const,
