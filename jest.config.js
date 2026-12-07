@@ -14,6 +14,7 @@ module.exports = {
     '!src/lib/platform/testing.ts',
     '!src/features/reminders/testing.ts',
     '!src/ui/auditTree.ts',
+    '!src/lib/files/testing.ts',
   ],
   // Prompt 2.2: 90%+ coverage on the data layer.
   coverageThreshold: {

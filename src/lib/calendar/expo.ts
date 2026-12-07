@@ -7,6 +7,12 @@ import { colors } from '@/ui/tokens';
 import type { CalendarAccess, CalendarEventLite, CalendarPort } from './port';
 
 export const LUMEN_CALENDAR_TITLE = 'Lumen';
+export const GENERIC_TITLE = 'Moved by Lumen';
+
+/** On-device sources only: `isLocalAccount` (Android) or a local source type (iOS). */
+export const isLocalSource = (
+  s: { isLocalAccount?: boolean; type?: string } | undefined,
+): boolean => !!s && (s.isLocalAccount === true || String(s.type).toLowerCase() === 'local');
 
 const toAccess = (status: string): CalendarAccess =>
   status === 'granted' ? 'granted' : status === 'denied' ? 'denied' : 'undetermined';
@@ -44,10 +50,13 @@ export const expoCalendarPort: CalendarPort = {
   async ensureLumenCalendar() {
     const existing = await findLumen();
     if (existing) return existing.id;
+    // Prefer a source that stays on the phone, so event titles are not uploaded to a cloud account.
+    const localSource = Calendar.getSourcesSync().find((x) => isLocalSource(x));
     const source =
-      Platform.OS === 'ios'
+      localSource ??
+      (Platform.OS === 'ios'
         ? Calendar.getDefaultCalendarSync().source
-        : { isLocalAccount: true, name: LUMEN_CALENDAR_TITLE, type: 'LOCAL' };
+        : { isLocalAccount: true, name: LUMEN_CALENDAR_TITLE, type: 'LOCAL' });
     const created = await Calendar.createCalendar({
       title: LUMEN_CALENDAR_TITLE,
       name: LUMEN_CALENDAR_TITLE,
@@ -61,8 +70,11 @@ export const expoCalendarPort: CalendarPort = {
 
   async createLumenEvent(calendarId, e) {
     const cal = await Calendar.ExpoCalendar.get(calendarId);
+    // A calendar kept in a cloud account (iCloud, Google) would upload the title, so only keep the
+    // real title when the Lumen calendar is stored on the phone itself.
+    const local = isLocalSource(cal.source);
     const ev = await cal.createEvent({
-      title: e.title,
+      title: local ? e.title : GENERIC_TITLE,
       startDate: new Date(e.startAt),
       endDate: new Date(e.endAt),
     });

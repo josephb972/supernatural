@@ -6,7 +6,7 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentProps } from 'react';
 import { Platform } from 'react-native';
 
 import type { Repositories } from '@/db';
@@ -15,6 +15,8 @@ import { PlaceholderScreen } from '@/lib/placeholder-screen';
 import { NotificationProvider } from '@/features/reminders';
 import { expoNotificationPort } from '@/features/reminders/expo';
 import { ReminderRuntime } from '@/features/reminders/Runtime';
+import { PrivacyCover } from '@/features/privacy/PrivacyCover';
+import { expoFilesPort } from '@/lib/files/expo';
 import { LockProvider } from '@/features/passport';
 import { PlatformProvider } from '@/lib/platform/context';
 import { expoAuthPort, expoPdfPort } from '@/lib/platform/expo';
@@ -53,27 +55,36 @@ export default function RootLayout() {
     ) : null;
   }
 
+  const native = Platform.OS !== 'web';
+  const sheet: ComponentProps<typeof Stack.Screen>['options'] = {
+    presentation: 'formSheet',
+    sheetAllowedDetents: [0.92],
+    sheetGrabberVisible: true,
+  };
+
   return (
     <RepositoriesProvider repos={repos}>
-      <CalendarProvider port={Platform.OS === 'web' ? null : expoCalendarPort}>
+      <CalendarProvider port={native ? expoCalendarPort : null}>
         <PlatformProvider
-          auth={Platform.OS === 'web' ? null : expoAuthPort}
-          pdf={Platform.OS === 'web' ? null : expoPdfPort}
+          auth={native ? expoAuthPort : null}
+          pdf={native ? expoPdfPort : null}
+          files={native ? expoFilesPort : null}
         >
           <LockProvider>
-            <NotificationProvider port={Platform.OS === 'web' ? null : expoNotificationPort}>
+            <NotificationProvider port={native ? expoNotificationPort : null}>
               <ReminderRuntime />
-              <StatusBar style="dark" />
-              <Stack screenOptions={{ headerShown: false }}>
-                <Stack.Screen
-                  name="log"
-                  options={{
-                    presentation: 'formSheet',
-                    sheetAllowedDetents: [0.92],
-                    sheetGrabberVisible: true,
-                  }}
-                />
-              </Stack>
+              <PrivacyCover>
+                <StatusBar style="dark" />
+                <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="log" options={sheet} />
+                  <Stack.Screen name="calendar" options={sheet} />
+                  <Stack.Screen name="evidence" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="summary" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="reminders" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="clinician" options={{ presentation: 'fullScreenModal' }} />
+                </Stack>
+              </PrivacyCover>
             </NotificationProvider>
           </LockProvider>
         </PlatformProvider>

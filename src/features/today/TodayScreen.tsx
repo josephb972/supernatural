@@ -20,6 +20,7 @@ import { Button, Card, colors, MIN_TOUCH, space, Text } from '@/ui';
 type Props = {
   onCheckedIn: () => void;
   onOpenReminders: () => void;
+  onOpenSettings?: () => void;
   /** Opens the pain log. `simple` is the region-and-strength version used in flare mode. */
   onLogPain: (simple: boolean) => void;
 };
@@ -28,7 +29,7 @@ type Props = {
  * The Today tab. Normally the check-in; in Flare mode just three huge buttons and help.
  * The switch sits at the bottom, where a thumb reaches.
  */
-export function TodayScreen({ onCheckedIn, onOpenReminders, onLogPain }: Props) {
+export function TodayScreen({ onCheckedIn, onOpenReminders, onOpenSettings, onLogPain }: Props) {
   const repos = useRepositories();
   const port = useNotifications();
   const now = useNow();
@@ -110,7 +111,14 @@ export function TodayScreen({ onCheckedIn, onOpenReminders, onLogPain }: Props) 
             thumbColor={colors.surface}
           />
         </View>
-        {!flare && <Button title="Reminders" variant="quiet" onPress={onOpenReminders} />}
+        {!flare && (
+          <View style={styles.row}>
+            <Button title="Reminders" variant="quiet" onPress={onOpenReminders} />
+            {onOpenSettings && (
+              <Button title="Settings and privacy" variant="quiet" onPress={onOpenSettings} />
+            )}
+          </View>
+        )}
       </View>
     </View>
   );

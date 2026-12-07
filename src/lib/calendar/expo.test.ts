@@ -6,11 +6,13 @@ jest.mock('expo-calendar', () => {
   const lumen = { id: 'lumen', title: 'Lumen', allowsModifications: true };
   const own = { id: 'own', title: 'Personal', allowsModifications: true };
   const created: unknown[] = [];
+  const createEvent = jest.fn(async () => ev);
   const ev = { id: 'new-ev', update: jest.fn(), delete: jest.fn() };
   return {
     CalendarAccessLevel: { OWNER: 'owner' },
     getCalendarPermissions: jest.fn(async () => ({ status: 'undetermined' })),
     requestCalendarPermissions: jest.fn(async () => ({ status: 'granted' })),
+    getSourcesSync: jest.fn(() => []),
     getDefaultCalendarSync: jest.fn(() => ({ source: { name: 'Default' } })),
     getCalendars: jest.fn(async () => [own, lumen]),
     listEvents: jest.fn(async () => [
@@ -29,9 +31,12 @@ jest.mock('expo-calendar', () => {
       created.push(d);
       return { id: 'made' };
     }),
-    ExpoCalendar: { get: jest.fn(async () => ({ createEvent: jest.fn(async () => ev) })) },
+    ExpoCalendar: {
+      get: jest.fn(async () => ({ source: { isLocalAccount: true }, createEvent: createEvent })),
+    },
     ExpoCalendarEvent: { get: jest.fn(async () => ev) },
     __created: created,
+    __createEvent: createEvent,
     __ev: ev,
   };
 });
@@ -41,7 +46,44 @@ const mock = Calendar as unknown as {
   listEvents: jest.Mock;
   createCalendar: jest.Mock;
   __ev: { update: jest.Mock; delete: jest.Mock };
+  __createEvent: jest.Mock;
+  getSourcesSync: jest.Mock;
+  ExpoCalendar: { get: jest.Mock };
 };
+
+describe('calendar privacy', () => {
+  it('keeps the real title only on a calendar stored on the phone', async () => {
+    await expoCalendarPort.createLumenEvent('lumen', {
+      title: 'GP phone call',
+      startAt: 1,
+      endAt: 2,
+    });
+    expect(mock.__createEvent.mock.calls.at(-1)![0].title).toBe('GP phone call');
+  });
+
+  it('uses a generic title if the Lumen calendar lives in a cloud account', async () => {
+    mock.ExpoCalendar.get.mockResolvedValueOnce({
+      source: { type: 'caldav', name: 'iCloud' },
+      createEvent: mock.__createEvent,
+    });
+    await expoCalendarPort.createLumenEvent('lumen', {
+      title: 'GP phone call',
+      startAt: 1,
+      endAt: 2,
+    });
+    expect(mock.__createEvent.mock.calls.at(-1)![0].title).toBe('Moved by Lumen');
+  });
+
+  it('prefers an on-device source when creating the calendar', async () => {
+    mock.getCalendars.mockResolvedValueOnce([]);
+    mock.getSourcesSync.mockReturnValueOnce([{ type: 'caldav' }, { type: 'local', name: 'Phone' }]);
+    await expoCalendarPort.ensureLumenCalendar();
+    expect(mock.createCalendar.mock.calls.at(-1)![0].source).toEqual({
+      type: 'local',
+      name: 'Phone',
+    });
+  });
+});
 
 describe('expoCalendarPort', () => {
   it('maps permission statuses', async () => {

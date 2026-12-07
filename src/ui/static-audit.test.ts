@@ -67,6 +67,15 @@ describe('design rules', () => {
     expect(bad).toEqual([]);
   });
 
+  it('has no analytics, tracking or crash-reporting packages (health data must never be telemetry)', () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    const banned =
+      /sentry|firebase|crashlytics|amplitude|mixpanel|segment|bugsnag|appcenter|datadog|posthog|adjust|appsflyer|branch|facebook|google-analytics|clarity|logrocket|instabug/i;
+    expect(Object.keys(pkg.dependencies).filter((d) => banned.test(d))).toEqual([]);
+  });
+
   it('uses no animation libraries, so reduce-motion has nothing to switch off', () => {
     const bad = source
       .filter((f) =>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { usePreventScreenCapture } from 'expo-screen-capture';
+
 import { Button, colors, space, Text } from '@/ui';
 
 import { useLock } from './LockProvider';
@@ -26,7 +28,7 @@ export function PassportGate({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
-  if (status === 'open') return <>{children}</>;
+  if (status === 'open') return <Protected>{children}</Protected>;
   return (
     <View style={styles.screen}>
       <Text accessibilityRole="header" size="title" bold>
@@ -52,3 +54,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 });
+
+/** While health details are on screen, block screenshots and screen recording (Android) and hide them from the app switcher. */
+function Protected({ children }: { children: ReactNode }) {
+  usePreventScreenCapture('lumen-passport');
+  return <>{children}</>;
+}
