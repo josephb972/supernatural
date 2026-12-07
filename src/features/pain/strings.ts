@@ -3,6 +3,8 @@ import type { BodyRegion, DurationKind, PainTrigger, PainType } from '@/db/model
 /** All pain-log copy in one place for review. Kind, short, plain. */
 export const painStrings = {
   title: 'Log pain',
+  editTitle: 'Edit entry',
+  saveEdit: 'Save changes',
   sameAsLast: 'Same as last time',
   sameAsLastHint:
     'Fills in the places, strength and feel from your last entry. You can change anything.',
@@ -26,6 +28,15 @@ export const painStrings = {
     hideList: 'Hide the list',
     selected: (labels: string[]) => (labels.length ? labels.join(', ') : 'Nothing chosen yet'),
     leftNote: 'Left and right are your own left and right.',
+  },
+  perPlace: {
+    heading: 'Different strength in one place? (optional)',
+    same: (place: string, overall: string) => `${place}: same as overall (${overall})`,
+    own: (place: string, v: number) => `${place}: ${v} of 10`,
+    more: (place: string) => `Raise strength for ${place}`,
+    less: (place: string) => `Lower strength for ${place}`,
+    reset: (place: string) => `Use overall strength for ${place}`,
+    resetShort: 'Same',
   },
   feel: { heading: 'What does it feel like?' },
   strength: {
@@ -58,6 +69,7 @@ export const painStrings = {
   needRegion: 'Choose where it hurts, then save.',
   needStrength: 'Set how strong it is, then save.',
   saveError: 'That did not save. Nothing is lost; you can try again.',
+  gone: 'That entry is no longer here.',
   saved: 'Saved. Thank you for noting it.',
   close: 'Close',
   done: 'Done',

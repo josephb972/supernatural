@@ -38,10 +38,14 @@ import {
   missingMessage,
   regionLabel,
   toggleIn,
+  fromEntryForEdit,
   toInput,
   whenOptions,
+  withRegionStrength,
   type PainFormState,
 } from './form';
+import { RegionStrengthRows } from './RegionStrengthRows';
+import { historyStrings as hs } from './historyStrings';
 import { painStrings as t } from './strings';
 
 type Props = {
@@ -49,9 +53,13 @@ type Props = {
   onClose: () => void;
   /** Flare mode: only where it hurts and how strong. Everything else is skipped. */
   simple?: boolean;
+  /** Edit this existing entry instead of making a new one. */
+  editId?: string;
+  /** After a new entry is saved: opens it in the diary. */
+  onOpenEntry?: (id: string) => void;
 };
 
-export function PainLogScreen({ onClose, simple = false }: Props) {
+export function PainLogScreen({ onClose, simple = false, editId, onOpenEntry }: Props) {
   const { painEntries } = useRepositories();
   const now = useNow();
   const [form, setForm] = useState<PainFormState>(() => emptyForm(now()));
@@ -62,9 +70,30 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedWithCrisis, setSavedWithCrisis] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
   const noteRef = useRef<React.ComponentRef<typeof TextInput>>(null);
 
   useEffect(() => {
+    if (!editId) return;
+    let cancelled = false;
+    painEntries
+      .get(editId)
+      .then((e) => {
+        if (cancelled) return;
+        if (e) setForm(fromEntryForEdit(e));
+        else setMissing(true);
+      })
+      .catch(() => {
+        if (!cancelled) setMissing(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [editId, painEntries]);
+
+  useEffect(() => {
+    if (editId) return;
     let cancelled = false;
     painEntries
       .latest()
@@ -75,14 +104,17 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [painEntries]);
+  }, [editId, painEntries]);
 
   const patch = (p: Partial<PainFormState>) => {
     setForm((f) => ({ ...f, ...p }));
     setMessage(null);
   };
   const toggleRegion = (r: BodyRegion, on: boolean) =>
-    setForm((f) => ({ ...f, regions: toggleIn(f.regions, r, on) }));
+    setForm((f) => {
+      const next = { ...f, regions: toggleIn(f.regions, r, on) };
+      return on ? next : withRegionStrength(next, r, null);
+    });
 
   async function save() {
     const missing = missingMessage(form);
@@ -93,9 +125,14 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
     if (saving) return;
     setSaving(true);
     try {
-      await painEntries.create(toInput(form));
-      if (mentionsSelfHarm(form.note)) setSavedWithCrisis(true);
-      else onClose();
+      let id = editId;
+      if (editId) await painEntries.update(editId, toInput(form));
+      else id = (await painEntries.create(toInput(form))).id;
+      const crisis = mentionsSelfHarm(form.note);
+      if (crisis) setSavedWithCrisis(true);
+      // A new entry (not flare mode) shows a short confirmation with a way to see it.
+      if (!editId && !simple && id && onOpenEntry) setSavedId(id);
+      else if (!crisis) onClose();
     } catch {
       setMessage(t.saveError);
     } finally {
@@ -103,14 +140,35 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
     }
   }
 
-  if (savedWithCrisis) {
+  if (savedWithCrisis || savedId) {
     return (
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Text accessibilityRole="header" size="title" bold>
           {t.saved}
         </Text>
-        <CrisisNotice />
-        <Button title={t.done} variant="secondary" onPress={onClose} />
+        {savedWithCrisis && <CrisisNotice />}
+        {savedId && onOpenEntry && (
+          <Button
+            title={hs.seeInDiary}
+            variant="secondary"
+            onPress={() => {
+              onClose();
+              onOpenEntry(savedId);
+            }}
+          />
+        )}
+        <Button title={t.done} onPress={onClose} />
+      </ScrollView>
+    );
+  }
+
+  if (missing) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Text accessibilityRole="header" size="title" bold>
+          {t.gone}
+        </Text>
+        <Button title={t.close} variant="secondary" onPress={onClose} />
       </ScrollView>
     );
   }
@@ -125,10 +183,10 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
       keyboardShouldPersistTaps="handled"
     >
       <Text accessibilityRole="header" size="title" bold>
-        {t.title}
+        {editId ? t.editTitle : t.title}
       </Text>
 
-      {last && (
+      {last && !editId && (
         <Button
           variant="secondary"
           title={t.sameAsLast}
@@ -209,6 +267,14 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
               />
             ))}
           </View>
+        )}
+        {!simple && (
+          <RegionStrengthRows
+            regions={form.regions}
+            overall={form.strength}
+            values={form.regionStrength}
+            onChange={(r, v) => setForm((f) => withRegionStrength(f, r, v))}
+          />
         )}
       </Section>
 
@@ -338,7 +404,7 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
           {message}
         </Text>
       )}
-      <Button title={t.save} disabled={saving} onPress={() => void save()} />
+      <Button title={editId ? t.saveEdit : t.save} disabled={saving} onPress={() => void save()} />
       <Text size="small" tone="muted" style={styles.center}>
         {t.saveNote}
       </Text>

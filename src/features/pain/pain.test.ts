@@ -8,6 +8,8 @@ import {
   emptyForm,
   formatClock,
   fromEntry,
+  fromEntryForEdit,
+  withRegionStrength,
   missingFields,
   missingMessage,
   toggleIn,
@@ -90,6 +92,7 @@ describe('quick-repeat', () => {
       triggers: ['stress'],
       mindState: 2,
       note: '',
+      regionStrength: { shoulder_right: 7, hand_right: 5 },
     });
   });
 
@@ -162,5 +165,54 @@ describe('body map layout', () => {
     const x = (v: BodyView) => spotsFor(v).find((s) => s.region === 'shoulder_left')!.x;
     expect(x('front')).toBeGreaterThan(MAP_WIDTH / 2);
     expect(x('back')).toBeLessThan(MAP_WIDTH / 2);
+  });
+});
+
+describe('per-place strength and editing', () => {
+  const base = {
+    ...emptyForm(NOW),
+    regions: ['shoulder_right' as const, 'hand_right' as const],
+    strength: 7,
+  };
+
+  it('saves a place with its own strength and the others as null', () => {
+    const input = toInput(withRegionStrength(base, 'hand_right', 4));
+    expect(input.regions).toEqual([
+      { region: 'shoulder_right', strength: null },
+      { region: 'hand_right', strength: 4 },
+    ]);
+  });
+
+  it('clears a place back to the overall strength', () => {
+    const f = withRegionStrength(withRegionStrength(base, 'hand_right', 4), 'hand_right', null);
+    expect(f.regionStrength).toEqual({});
+  });
+
+  it('does not change the original form', () => {
+    withRegionStrength(base, 'hand_right', 4);
+    expect(base.regionStrength).toEqual({});
+  });
+
+  it('editing keeps time, note and per-place strength', () => {
+    const entry: PainEntry = {
+      id: 'x',
+      occurredAt: NOW - 5000,
+      day: '2026-12-06',
+      strength: 7,
+      regions: [
+        { region: 'shoulder_right', strength: null },
+        { region: 'hand_right', strength: 4 },
+      ],
+      types: [],
+      triggers: [],
+      durationKind: null,
+      ongoing: false,
+      mindState: null,
+      note: 'keep me',
+    };
+    const f = fromEntryForEdit(entry);
+    expect(f.occurredAt).toBe(NOW - 5000);
+    expect(f.note).toBe('keep me');
+    expect(f.regionStrength).toEqual({ hand_right: 4 });
   });
 });
