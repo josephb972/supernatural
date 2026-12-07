@@ -19,6 +19,7 @@ export const EXPORT_TABLES = [
   'plan_item',
   'condition',
   'medication',
+  'medication_log',
   'allergy',
   'clinician',
   'emergency_contact',

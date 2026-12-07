@@ -3,6 +3,7 @@ import { exportImport } from './exportImport';
 import { migrate } from './migrations';
 import { checkInRepo } from './repos/checkIn';
 import { dayPlanRepo } from './repos/dayPlan';
+import { medicationLogRepo } from './repos/medicationLog';
 import { painEntryRepo } from './repos/painEntry';
 import {
   allergyRepo,
@@ -30,6 +31,7 @@ export function createRepositories(db: Db, services: Services) {
     painEntries: painEntryRepo(db, services),
     dayPlans: dayPlanRepo(db, services),
     planItems: planItemRepo(db, services),
+    medicationLog: medicationLogRepo(db, services),
     conditions: conditionRepo(db, services),
     medications: medicationRepo(db, services),
     allergies: allergyRepo(db, services),

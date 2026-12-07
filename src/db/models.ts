@@ -190,3 +190,16 @@ export interface DailyAggregate {
   mind: number | null;
   sleepHours: number | null;
 }
+
+export const MEDICATION_STATUSES = ['taken', 'skipped'] as const;
+export type MedicationStatus = (typeof MEDICATION_STATUSES)[number];
+
+export interface MedicationLogEntry {
+  id: string;
+  medicationId: string;
+  day: DayString;
+  /** The reminder time this answers, `HH:MM`, or null for a dose logged without a reminder. */
+  scheduledTime: string | null;
+  status: MedicationStatus;
+  loggedAt: EpochMs;
+}

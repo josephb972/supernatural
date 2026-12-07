@@ -50,8 +50,16 @@ describe('migrations', () => {
 
   it('upgrades from every earlier version and keeps existing data', async () => {
     const extra: Migration[] = [
-      { version: 2, name: 'add_col', sql: 'ALTER TABLE allergy ADD COLUMN severity TEXT;' },
-      { version: 3, name: 'add_table', sql: 'CREATE TABLE medication_log (id TEXT PRIMARY KEY);' },
+      {
+        version: LATEST_VERSION + 1,
+        name: 'add_col',
+        sql: 'ALTER TABLE allergy ADD COLUMN severity TEXT;',
+      },
+      {
+        version: LATEST_VERSION + 2,
+        name: 'add_table',
+        sql: 'CREATE TABLE sample_extra (id TEXT PRIMARY KEY);',
+      },
     ];
     const all = [...MIGRATIONS, ...extra];
     for (let from = 1; from <= all.length; from++) {
@@ -61,10 +69,10 @@ describe('migrations', () => {
         "INSERT INTO allergy (id, substance, created_at, updated_at) VALUES ('a','x',1,1)",
       );
       expect(await currentVersion(db)).toBe(from);
-      expect(await migrate(db, all)).toBe(3);
-      expect(await currentVersion(db)).toBe(3);
+      expect(await migrate(db, all)).toBe(all.length);
+      expect(await currentVersion(db)).toBe(all.length);
       expect(await db.all('SELECT * FROM allergy')).toHaveLength(1);
-      expect(await tables(db)).toContain('medication_log');
+      expect(await tables(db)).toContain('sample_extra');
     }
   });
 
@@ -72,12 +80,12 @@ describe('migrations', () => {
     const db = createMemoryDb();
     await migrate(db);
     const bad: Migration = {
-      version: 2,
+      version: LATEST_VERSION + 1,
       name: 'broken',
       sql: 'CREATE TABLE half_done (id TEXT); THIS IS NOT SQL;',
     };
     await expect(migrate(db, [...MIGRATIONS, bad])).rejects.toThrow();
-    expect(await currentVersion(db)).toBe(1);
+    expect(await currentVersion(db)).toBe(LATEST_VERSION);
     expect(await tables(db)).not.toContain('half_done');
   });
 

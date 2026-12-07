@@ -1,3 +1,4 @@
+import { LATEST_VERSION } from './migrations';
 import { EXPORT_TABLES, type ExportFile } from './exportImport';
 import { createTestRepos } from './testing/nodeSqlite';
 import { seedSample } from './testing/seed';
@@ -15,7 +16,11 @@ describe('export', () => {
   it('writes every data table with a version header and omits device settings', async () => {
     const { repos, clock } = await seeded();
     const file = await repos.data.exportAll();
-    expect(file).toMatchObject({ app: 'lumen', schemaVersion: 1, exportedAt: clock.now() });
+    expect(file).toMatchObject({
+      app: 'lumen',
+      schemaVersion: LATEST_VERSION,
+      exportedAt: clock.now(),
+    });
     expect(Object.keys(file.tables)).toEqual([...EXPORT_TABLES]);
     expect(file.tables.pain_entry).toHaveLength(4);
     expect(file.tables.plan_item).toHaveLength(3);
@@ -79,7 +84,11 @@ describe('round trip', () => {
 
   it('accepts a file with missing sections', async () => {
     const { repos } = await createTestRepos();
-    const text = JSON.stringify({ app: 'lumen', schemaVersion: 1, tables: { allergy: [] } });
+    const text = JSON.stringify({
+      app: 'lumen',
+      schemaVersion: LATEST_VERSION,
+      tables: { allergy: [] },
+    });
     expect((await repos.data.importJson(text)).rows).toBe(0);
   });
 });
@@ -95,7 +104,7 @@ describe('import safety', () => {
     ['JSON null', 'null', /not a Lumen export/],
     [
       'another app',
-      JSON.stringify({ app: 'other', schemaVersion: 1, tables: {} }),
+      JSON.stringify({ app: 'other', schemaVersion: LATEST_VERSION, tables: {} }),
       /not a Lumen export/,
     ],
     ['no version', JSON.stringify({ app: 'lumen', tables: {} }), /no valid version/],
@@ -112,22 +121,22 @@ describe('import safety', () => {
     ['no tables', JSON.stringify({ app: 'lumen', schemaVersion: 1 }), /no data/],
     [
       'unknown table',
-      JSON.stringify({ app: 'lumen', schemaVersion: 1, tables: { secrets: [] } }),
+      JSON.stringify({ app: 'lumen', schemaVersion: LATEST_VERSION, tables: { secrets: [] } }),
       /unknown section: secrets/,
     ],
     [
       'table not a list',
-      JSON.stringify({ app: 'lumen', schemaVersion: 1, tables: { allergy: {} } }),
+      JSON.stringify({ app: 'lumen', schemaVersion: LATEST_VERSION, tables: { allergy: {} } }),
       /damaged/,
     ],
     [
       'row not an object',
-      JSON.stringify({ app: 'lumen', schemaVersion: 1, tables: { allergy: [5] } }),
+      JSON.stringify({ app: 'lumen', schemaVersion: LATEST_VERSION, tables: { allergy: [5] } }),
       /damaged/,
     ],
     [
       'row is a list',
-      JSON.stringify({ app: 'lumen', schemaVersion: 1, tables: { allergy: [[]] } }),
+      JSON.stringify({ app: 'lumen', schemaVersion: LATEST_VERSION, tables: { allergy: [[]] } }),
       /damaged/,
     ],
   ])('rejects a file that is %s', async (_n, text, message) => {

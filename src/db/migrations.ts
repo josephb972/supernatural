@@ -148,9 +148,23 @@ CREATE TABLE setting (
 );
 `;
 
+/** Medication log: only what she chose to record. There is deliberately no "missed" state. */
+const MIGRATION_0002 = `
+CREATE TABLE medication_log (
+  id             TEXT PRIMARY KEY,
+  medication_id  TEXT NOT NULL REFERENCES medication (id) ON DELETE CASCADE,
+  day            TEXT NOT NULL,
+  scheduled_time TEXT,
+  status         TEXT NOT NULL CHECK (status IN ('taken','skipped')),
+  logged_at      INTEGER NOT NULL
+);
+CREATE INDEX medication_log_day ON medication_log (day);
+`;
+
 /** Forward-only. Never edit a released migration; add a new one. */
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial', sql: MIGRATION_0001 },
+  { version: 2, name: 'medication_log', sql: MIGRATION_0002 },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;

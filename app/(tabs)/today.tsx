@@ -1,8 +1,13 @@
 import { useRouter } from 'expo-router';
 
-import { CheckInScreen } from '@/features/checkin';
+import { TodayScreen } from '@/features/today/TodayScreen';
 
-export default function TodayScreen() {
+export default function TodayRoute() {
   const router = useRouter();
-  return <CheckInScreen onDone={() => router.push('/plan')} />;
+  return (
+    <TodayScreen
+      onCheckedIn={() => router.push('/plan')}
+      onOpenReminders={() => router.push('/reminders')}
+    />
+  );
 }

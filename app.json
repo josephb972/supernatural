@@ -23,6 +23,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-notifications",
+        {
+          "color": "#1F5F63"
+        }
+      ],
+      [
         "expo-local-authentication",
         {
           "faceIDPermission": "Lumen uses Face ID to keep your medical passport private."

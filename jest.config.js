@@ -12,6 +12,7 @@ module.exports = {
     '!src/features/plan/testing.ts',
     '!src/lib/calendar/testing.ts',
     '!src/lib/platform/testing.ts',
+    '!src/features/reminders/testing.ts',
   ],
   // Prompt 2.2: 90%+ coverage on the data layer.
   coverageThreshold: {

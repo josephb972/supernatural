@@ -12,6 +12,9 @@ import { Platform } from 'react-native';
 import type { Repositories } from '@/db';
 import { openLumen } from '@/db/expo';
 import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { NotificationProvider } from '@/features/reminders';
+import { expoNotificationPort } from '@/features/reminders/expo';
+import { ReminderRuntime } from '@/features/reminders/Runtime';
 import { LockProvider } from '@/features/passport';
 import { PlatformProvider } from '@/lib/platform/context';
 import { expoAuthPort, expoPdfPort } from '@/lib/platform/expo';
@@ -58,17 +61,20 @@ export default function RootLayout() {
           pdf={Platform.OS === 'web' ? null : expoPdfPort}
         >
           <LockProvider>
-            <StatusBar style="dark" />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen
-                name="log"
-                options={{
-                  presentation: 'formSheet',
-                  sheetAllowedDetents: [0.92],
-                  sheetGrabberVisible: true,
-                }}
-              />
-            </Stack>
+            <NotificationProvider port={Platform.OS === 'web' ? null : expoNotificationPort}>
+              <ReminderRuntime />
+              <StatusBar style="dark" />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen
+                  name="log"
+                  options={{
+                    presentation: 'formSheet',
+                    sheetAllowedDetents: [0.92],
+                    sheetGrabberVisible: true,
+                  }}
+                />
+              </Stack>
+            </NotificationProvider>
           </LockProvider>
         </PlatformProvider>
       </CalendarProvider>
