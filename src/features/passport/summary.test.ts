@@ -231,7 +231,7 @@ describe('summaryToHtml', () => {
     const html = summaryToHtml(buildSummary(data({ aggregates })));
     expect(html).toContain('aria-label="Front"');
     expect(html).toContain('aria-label="Back"');
-    expect(html).toMatch(/font-weight="700" fill="#fff" text-anchor="middle">2<\/text>/); // neck ×2
+    expect(html).toMatch(/font-weight="700" fill="#FFFFFF" text-anchor="middle">2<\/text>/); // neck ×2
     expect(html).toContain('stroke-dasharray="6 4"');
     expect(html).toMatch(/<rect x="[\d.]+" y="[\d.]+" width="6" height="6"/);
     expect(html).toContain('Solid line with circles: pain');

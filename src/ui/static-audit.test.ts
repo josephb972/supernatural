@@ -1,0 +1,92 @@
+/** Static checks that run in CI: house rules from CLAUDE.md that are easy to break by accident. */
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+
+const ROOT = join(__dirname, '..', '..');
+
+function files(dir: string, out: string[] = []): string[] {
+  for (const n of readdirSync(dir)) {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) files(p, out);
+    else if (/\.(ts|tsx)$/.test(n)) out.push(p);
+  }
+  return out;
+}
+const rel = (p: string) => relative(ROOT, p);
+const source = [...files(join(ROOT, 'src')), ...files(join(ROOT, 'app'))].filter(
+  (f) => !/\.test\.tsx?$/.test(f) && !f.includes('testing'),
+);
+
+describe('design rules', () => {
+  it('has no hard-coded colours outside the design tokens', () => {
+    const bad = source
+      .filter((f) => !f.endsWith('src/ui/tokens.ts') && !f.endsWith('src/ui/contrast.ts'))
+      .filter((f) =>
+        /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![0-9a-fA-F])/.test(
+          readFileSync(f, 'utf8').replace(/\/\/.*$/gm, ''),
+        ),
+      )
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('has no magic touch-target sizes: heights of 40 to 47 are always a mistake', () => {
+    const bad = source
+      .filter((f) =>
+        /(minHeight|height|minWidth|width):\s*(4[0-7])\b/.test(readFileSync(f, 'utf8')),
+      )
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('keeps shame and guilt wording out of every strings file', () => {
+    const words =
+      /\b(missed|you failed|failed to|overdue|streak|you forgot|you should have|too late|behind schedule|lazy)\b/i;
+    const bad = source
+      .filter((f) => /strings\.ts$/.test(f))
+      .filter((f) => words.test(readFileSync(f, 'utf8')))
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('never writes health text to logs or the console', () => {
+    const bad = source
+      .filter((f) => /\bconsole\.(log|info|warn|error|debug)\b/.test(readFileSync(f, 'utf8')))
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('lets text scale with the system font size (no maxFontSizeMultiplier below 2)', () => {
+    const bad = source
+      .filter(
+        (f) =>
+          /maxFontSizeMultiplier=\{?\s*(1(\.\d+)?)\s*\}?/.test(readFileSync(f, 'utf8')) ||
+          /allowFontScaling=\{false\}/.test(readFileSync(f, 'utf8')),
+      )
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('uses no animation libraries, so reduce-motion has nothing to switch off', () => {
+    const bad = source
+      .filter((f) =>
+        /\b(Animated\.|LayoutAnimation|react-native-reanimated|withTiming|withSpring)\b/.test(
+          readFileSync(f, 'utf8'),
+        ),
+      )
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
+  it('every TextInput in the app sets maxFontSizeMultiplier and an accessibilityLabel', () => {
+    const bad: string[] = [];
+    for (const f of source) {
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/<TextInput[\s\S]*?\/>/g)) {
+        if (!/accessibilityLabel=/.test(m[0]) || !/maxFontSizeMultiplier=/.test(m[0]))
+          bad.push(rel(f));
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+});

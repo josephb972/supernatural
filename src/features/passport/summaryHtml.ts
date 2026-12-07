@@ -9,6 +9,7 @@ import {
   type BodyView,
 } from '@/features/pain/bodyMapLayout';
 import { formatDate, formatDayLong } from '@/lib/dates';
+import { colors } from '@/ui/tokens';
 
 import type { Summary } from './summary';
 
@@ -21,12 +22,13 @@ export function esc(s: string | number | null | undefined): string {
     .replace(/'/g, '&#39;');
 }
 
-const INK = '#1E2A32';
-const MUTED = '#55616B';
-const TEAL = '#1F5F63';
-const BROWN = '#6B3F00';
-const FILL = '#ECE6DA';
-const LINE = '#C9BFAE';
+const INK = colors.ink;
+const MUTED = colors.muted;
+const TEAL = colors.teal;
+const BROWN = colors.movedDeep;
+const FILL = colors.keptSoft;
+const LINE = colors.controlBorder;
+const WHITE = colors.surface;
 
 /** Long notes are shortened on the page so it stays one page; the full text stays in the app. */
 const short = (t: string, n = 70) => (t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t);
@@ -58,7 +60,7 @@ function painMap(s: Summary): string {
       .filter((sp) => counts.has(sp.region))
       .map((sp) => {
         const c = counts.get(sp.region)!;
-        return `<circle cx="${sp.x}" cy="${sp.y}" r="22" fill="${TEAL}"/><text x="${sp.x}" y="${sp.y + 8}" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">${c}</text>`;
+        return `<circle cx="${sp.x}" cy="${sp.y}" r="22" fill="${TEAL}"/><text x="${sp.x}" y="${sp.y + 8}" font-size="24" font-weight="700" fill="${WHITE}" text-anchor="middle">${c}</text>`;
       })
       .join('');
     return `<figure><svg viewBox="0 0 ${MAP_WIDTH} ${MAP_HEIGHT}" width="78" aria-label="${esc(title)}">${silhouette()}${dots}</svg><figcaption>${esc(title)}</figcaption></figure>`;
@@ -76,7 +78,7 @@ ${L.gridY.map((g) => `<line x1="${left}" x2="${w - right}" y1="${g.y}" y2="${g.y
 ${L.labels.map((l) => `<text x="${l.x.toFixed(1)}" y="${h - 8}" font-size="11" fill="${MUTED}" text-anchor="middle">${esc(l.text)}</text>`).join('')}
 ${L.energyRuns.map((r) => poly(r, `stroke="${BROWN}" stroke-dasharray="6 4"`)).join('')}
 ${L.painRuns.map((r) => poly(r, `stroke="${TEAL}"`)).join('')}
-${L.energy.map((p) => (p ? `<rect x="${(p.x - 3).toFixed(1)}" y="${(p.y - 3).toFixed(1)}" width="6" height="6" fill="#fff" stroke="${BROWN}" stroke-width="1.5"/>` : '')).join('')}
+${L.energy.map((p) => (p ? `<rect x="${(p.x - 3).toFixed(1)}" y="${(p.y - 3).toFixed(1)}" width="6" height="6" fill="${WHITE}" stroke="${BROWN}" stroke-width="1.5"/>` : '')).join('')}
 ${L.pain.map((p) => (p ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="${TEAL}"/>` : '')).join('')}
 </svg>`;
 }

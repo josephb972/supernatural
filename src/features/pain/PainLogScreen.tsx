@@ -230,6 +230,17 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
 
       {/* Strength */}
       <Section title={t.strength.heading}>
+        <View style={styles.wrap}>
+          {t.strength.quick.map((q) => (
+            <Button
+              key={q.label}
+              variant="secondary"
+              title={q.label}
+              accessibilityLabel={t.strength.quickLabel(q.label, q.value)}
+              onPress={() => patch({ strength: q.value })}
+            />
+          ))}
+        </View>
         <PainStrength value={form.strength ?? 0} onChange={(v) => patch({ strength: v })} />
         {form.strength === null && (
           <Text size="small" tone="muted">

@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   seg: {
     flex: 1,
-    minHeight: MIN_TOUCH - 4,
+    minHeight: MIN_TOUCH,
     borderRadius: radius.pill,
     paddingHorizontal: space.sm,
     alignItems: 'center',

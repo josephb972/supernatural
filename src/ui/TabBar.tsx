@@ -34,7 +34,15 @@ function Tab({ item }: { item: TabItem }) {
       style={[styles.tab, item.active && styles.tabOn]}
     >
       <Icon name={item.icon} color={item.active ? colors.teal : colors.muted} />
-      <Text size="caption" bold={item.active} tone={item.active ? 'teal' : 'muted'}>
+      {/* The bar has a fixed height, so a long label shrinks to fit instead of being cut off at 200% text size. */}
+      <Text
+        size="caption"
+        bold={item.active}
+        tone={item.active ? 'teal' : 'muted'}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+      >
         {item.label}
       </Text>
     </Pressable>
@@ -73,6 +81,7 @@ const styles = StyleSheet.create({
   },
   tab: {
     width: TAB_W,
+    paddingHorizontal: 2,
     height: TAB_H,
     minHeight: MIN_TOUCH,
     borderRadius: 16,

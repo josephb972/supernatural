@@ -2,6 +2,8 @@
 import * as Calendar from 'expo-calendar';
 import { Platform } from 'react-native';
 
+import { colors } from '@/ui/tokens';
+
 import type { CalendarAccess, CalendarEventLite, CalendarPort } from './port';
 
 export const LUMEN_CALENDAR_TITLE = 'Lumen';
@@ -49,7 +51,7 @@ export const expoCalendarPort: CalendarPort = {
     const created = await Calendar.createCalendar({
       title: LUMEN_CALENDAR_TITLE,
       name: LUMEN_CALENDAR_TITLE,
-      color: '#1F5F63',
+      color: colors.teal,
       source: source as Calendar.Source,
       ownerAccount: LUMEN_CALENDAR_TITLE,
       accessLevel: Calendar.CalendarAccessLevel.OWNER,

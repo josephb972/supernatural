@@ -28,7 +28,16 @@ export const painStrings = {
     leftNote: 'Left and right are your own left and right.',
   },
   feel: { heading: 'What does it feel like?' },
-  strength: { heading: 'How strong is it?', unset: 'Tap + or − to set how strong it is.' },
+  strength: {
+    heading: 'How strong is it?',
+    unset: 'Tap a quick choice, or use + and − to set how strong it is.',
+    quick: [
+      { label: 'Mild', value: 2 },
+      { label: 'Moderate', value: 5 },
+      { label: 'Severe', value: 8 },
+    ],
+    quickLabel: (label: string, v: number) => `Set to ${label.toLowerCase()}, ${v} of 10`,
+  },
   duration: { heading: 'How long has it lasted?', ongoing: 'Still happening now' },
   triggers: { heading: 'What might be behind it?' },
   mind: {

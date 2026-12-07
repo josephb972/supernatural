@@ -233,7 +233,7 @@ describe('PlanScreen', () => {
       for (const b of screen.getAllByRole('button'))
         expect(flat(b).minHeight ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH);
       for (const r of screen.getAllByRole('radio'))
-        expect(flat(r).minHeight ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH - 4);
+        expect(flat(r).minHeight ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH);
     });
 
     it('reads: mode switch, budget, why, items, then the lighten button last', async () => {

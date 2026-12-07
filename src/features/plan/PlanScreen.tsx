@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', backgroundColor: colors.teal },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  time: { width: 64 },
+  time: { minWidth: 64, flexShrink: 0 },
   itemBody: { flex: 1, gap: space.xs },
   itemEnd: { alignItems: 'flex-end', gap: space.xs },
 });

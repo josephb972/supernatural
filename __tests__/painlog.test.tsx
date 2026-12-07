@@ -46,6 +46,19 @@ describe('PainLogScreen', () => {
     });
   });
 
+  it('quick strength choices set Mild, Moderate or Severe in one tap (region, quick choice, save)', async () => {
+    const { repos, onClose } = await setup();
+    await fireEvent.press(mapSpot('knee_left'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Set to severe, 8 of 10' }));
+    expect(
+      screen.getByRole('adjustable', { name: 'Pain strength' }).props.accessibilityValue.text,
+    ).toBe('8 of 10, Severe');
+    await fireEvent.press(screen.getByRole('button', { name: 'Decrease pain strength' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save entry' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect((await repos.painEntries.latest())!.strength).toBe(7);
+  });
+
   it('does not save and says kindly what is missing', async () => {
     const { repos, onClose } = await setup();
     await fireEvent.press(screen.getByRole('button', { name: 'Save entry' }));
