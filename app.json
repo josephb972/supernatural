@@ -75,6 +75,11 @@
       "buildNumber": "1",
       "supportsTablet": false
     },
-    "description": "A calm daily companion for pain, energy and mood. Not a medical device."
+    "description": "A calm daily companion for pain, energy and mood. Not a medical device.",
+    "extra": {
+      "eas": {
+        "projectId": "c8265a60-3dfc-4655-aa03-8b0f90c7e9c4"
+      }
+    }
   }
 }
