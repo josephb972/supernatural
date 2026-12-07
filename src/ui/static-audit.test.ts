@@ -76,8 +76,12 @@ describe('design rules', () => {
     expect(Object.keys(pkg.dependencies).filter((d) => banned.test(d))).toEqual([]);
   });
 
-  it('uses no animation libraries, so reduce-motion has nothing to switch off', () => {
+  it('uses no animation libraries; the half-sun is the one animated component and honours reduce-motion', () => {
+    const sun = readFileSync(join(ROOT, 'src/ui/SunScale.tsx'), 'utf8');
+    expect(sun).toMatch(/isReduceMotionEnabled/);
+    expect(sun).toMatch(/reduceMotionChanged/);
     const bad = source
+      .filter((f) => !f.endsWith('src/ui/SunScale.tsx'))
       .filter((f) =>
         /\b(Animated\.|LayoutAnimation|react-native-reanimated|withTiming|withSpring)\b/.test(
           readFileSync(f, 'utf8'),

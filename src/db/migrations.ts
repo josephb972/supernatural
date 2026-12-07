@@ -161,10 +161,19 @@ CREATE TABLE medication_log (
 CREATE INDEX medication_log_day ON medication_log (day);
 `;
 
+/** What kind of effort a plan item asks for (physical, attention, emotional, rest). */
+const MIGRATION_0003 = `
+ALTER TABLE plan_item ADD COLUMN demand TEXT NOT NULL DEFAULT 'physical'
+  CHECK (demand IN ('physical','attention','emotional','rest'));
+UPDATE plan_item SET demand = 'rest' WHERE kind = 'rest';
+UPDATE plan_item SET demand = 'attention' WHERE kind IN ('event','task');
+`;
+
 /** Forward-only. Never edit a released migration; add a new one. */
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial', sql: MIGRATION_0001 },
   { version: 2, name: 'medication_log', sql: MIGRATION_0002 },
+  { version: 3, name: 'plan_item_demand', sql: MIGRATION_0003 },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;

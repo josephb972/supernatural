@@ -96,9 +96,9 @@ describe('PlanScreen', () => {
     expect(screen.getByText('11 of 12 points planned')).toBeTruthy();
     expect(screen.getByText(/You said your energy is okay/)).toBeTruthy();
     expect(
-      screen.getByLabelText(/^09:00, Medication and breakfast, Essential, 1 pt$/),
+      screen.getByLabelText(/^Step 1, Medication and breakfast, Essential, 1 pt$/),
     ).toBeTruthy();
-    expect(screen.getByLabelText(/^16:00, Physio call, Kept, 5 pts$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Step \d+, Physio call, Kept, 5 pts$/)).toBeTruthy();
     expect(screen.getByLabelText(/Short walk, .*Optional, 1 pt$/)).toBeTruthy();
     expect(screen.queryByText('Moved, not lost')).toBeNull();
   });
@@ -151,7 +151,7 @@ describe('PlanScreen', () => {
       screen.getByRole('button', { name: 'Feeling worse? Lighten the rest of today' }),
     );
     expect(await screen.findByText('Rebuilt for a gentle day.')).toBeTruthy();
-    expect(screen.getByLabelText(/^09:00, Medication and breakfast, Essential/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Step 1, Medication and breakfast, Essential/)).toBeTruthy();
     expect(await repos.planItems.get(ids.med)).toMatchObject({ day: DAY, status: 'kept' });
     expect(screen.getByText(/of 8 points planned/)).toBeTruthy();
   });
@@ -204,7 +204,13 @@ describe('PlanScreen', () => {
       await fireEvent.press(mode('Rest'));
       await screen.findByText('Moved, not lost');
       const headers = screen.getAllByRole('header').map((h) => String(h.props.children));
-      expect(headers).toEqual(['Your plan for today', 'Why this plan', 'Today', 'Moved, not lost']);
+      expect(headers).toEqual([
+        'Your plan for today',
+        'Energy by kind of effort',
+        'Why this plan',
+        'Today',
+        'Moved, not lost',
+      ]);
       expect(screen.getByLabelText('Day mode')).toBeTruthy();
       expect(screen.getAllByRole('radio')).toHaveLength(5);
       const bar = screen.getByRole('progressbar', { name: 'Energy budget' });

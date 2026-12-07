@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { DAY_MODES, type DayMode } from '@/db/models';
+import { splitBudget, usageByDemand } from './demandBudget';
 import { formatClock, formatDayLong } from '@/lib/dates';
 import { useCalendar } from '@/lib/calendar/context';
 import { useNow, useRepositories, useToday } from '@/lib/repositories';
@@ -32,15 +33,12 @@ type Props = {
 };
 
 const BAR_HEIGHT = 14;
+const ORDER_SIZE = 32;
 
 function tagFor(i: PlannedItem): TagKind {
   if (i.synthetic) return 'essential';
   if (i.status === 'kept' && i.essential) return 'essential';
   return i.status;
-}
-
-function timeOf(i: PlannedItem): string {
-  return i.startAt === null ? t.anytime : formatClock(i.startAt);
 }
 
 const TAG_LABEL: Record<TagKind, string> = {
@@ -117,6 +115,10 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
   }
 
   const { result } = built;
+  const pools = splitBudget(result.budget, built.checkIn.body, built.checkIn.mind);
+  const demandUse = usageByDemand(result.items, pools);
+  const physicalMore = pools.physical > pools.attention;
+  const mindMore = pools.attention > pools.physical;
   const pct = Math.min(100, Math.round((result.used / result.budget) * 100));
 
   return (
@@ -151,6 +153,38 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
         )}
       </Card>
 
+      <Card>
+        <Text accessibilityRole="header" bold>
+          {t.demandHeading}
+        </Text>
+        {demandUse.map((u) => {
+          const name = t.demandNames[u.demand];
+          const pct =
+            u.pool > 0 ? Math.min(100, Math.round((u.used / u.pool) * 100)) : u.used > 0 ? 100 : 0;
+          const text =
+            t.demandUse(name, u.used, u.pool) + (u.over > 0 ? `, ${t.demandOver(u.over)}` : '');
+          return (
+            <View key={u.demand} style={styles.demandRow}>
+              <Text accessible accessibilityLabel={text} bold={u.over > 0}>
+                {text}
+              </Text>
+              <View
+                accessible
+                accessibilityRole="progressbar"
+                accessibilityLabel={name}
+                accessibilityValue={{ text }}
+                style={styles.trackSmall}
+              >
+                <View style={[styles.fill, u.over > 0 && styles.fillOver, { width: `${pct}%` }]} />
+              </View>
+            </View>
+          );
+        })}
+        <Text size="small" tone="muted">
+          {t.demandSplit(physicalMore, mindMore)}
+        </Text>
+      </Card>
+
       <Card tone="accent">
         <Text accessibilityRole="header" size="small" bold tone="onTeal">
           {t.whyHeading}
@@ -175,7 +209,14 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
       {result.items.length === 0 ? (
         <Text tone="muted">{t.empty}</Text>
       ) : (
-        result.items.map((i) => <ItemRow key={i.id} item={i} />)
+        <>
+          <Text size="small" tone="muted">
+            {t.orderHint}
+          </Text>
+          {result.items.map((i, n) => (
+            <ItemRow key={i.id} item={i} order={n + 1} />
+          ))}
+        </>
       )}
 
       {result.moved.length > 0 && (
@@ -257,20 +298,22 @@ function Header({ subtitle }: { subtitle: string }) {
   );
 }
 
-function ItemRow({ item }: { item: PlannedItem }) {
+function ItemRow({ item, order }: { item: PlannedItem; order: number }) {
   const tag = tagFor(item);
   const cost =
     item.costPoints !== item.originalCost
       ? `${t.points(item.costPoints)} (${t.wasPoints(item.originalCost)})`
       : t.points(item.costPoints);
-  const label = [timeOf(item), item.title, item.note, TAG_LABEL[tag], cost]
+  const label = [t.step(order), item.title, item.note, TAG_LABEL[tag], cost]
     .filter(Boolean)
     .join(', ');
   return (
     <Card accessible accessibilityLabel={label} style={styles.item}>
-      <Text bold style={styles.time}>
-        {timeOf(item)}
-      </Text>
+      <View accessible={false} style={styles.order}>
+        <Text bold tone="onTeal">
+          {String(order)}
+        </Text>
+      </View>
       <View style={styles.itemBody}>
         <Text bold>{item.title}</Text>
         {item.note && (
@@ -304,7 +347,25 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', backgroundColor: colors.teal },
   item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  time: { minWidth: 64, flexShrink: 0 },
+  order: {
+    width: ORDER_SIZE,
+    height: ORDER_SIZE,
+    borderRadius: ORDER_SIZE / 2,
+    backgroundColor: colors.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  demandRow: { gap: space.xs },
+  trackSmall: {
+    height: BAR_HEIGHT - 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.border,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
+    overflow: 'hidden',
+  },
+  fillOver: { backgroundColor: colors.severe },
   itemBody: { flex: 1, gap: space.xs },
   itemEnd: { alignItems: 'flex-end', gap: space.xs },
 });

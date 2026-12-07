@@ -6,7 +6,7 @@ import { clearChoices } from '@/features/plan/state';
 import { MODE_BUDGET, MODE_NAME, MODE_TEXT, modeForEnergy } from '@/features/plan/modes';
 import { formatDayLong } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
-import { Button, Card, colors, ScalePills, space, Text, type ScaleValue } from '@/ui';
+import { Button, Card, colors, ScalePills, space, SunScale, Text, type ScaleValue } from '@/ui';
 
 import { checkInStrings as t } from './strings';
 
@@ -104,6 +104,10 @@ export function CheckInScreen({ onDone }: Props) {
                 {row.hint}
               </Text>
             </View>
+            <SunScale
+              value={answers[key]}
+              onChange={(v: ScaleValue) => setAnswers((a) => ({ ...a, [key]: v }))}
+            />
             <ScalePills
               labels={row.labels}
               tone={tone}

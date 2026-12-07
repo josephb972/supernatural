@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, Switch, TextInput, View } from 'react-native';
 
-import type { DayString } from '@/db/models';
+import { PLAN_DEMANDS, type DayString, type PlanDemand } from '@/db/models';
 import { useRepositories } from '@/lib/repositories';
 import {
   Button,
   Card,
   colors,
+  Dropdown,
   fontFamily,
   fontSize,
   MIN_TOUCH,
@@ -17,6 +18,12 @@ import {
 } from '@/ui';
 
 import { addItemStrings as t } from './strings';
+
+const DEMAND_OPTIONS = PLAN_DEMANDS.map((d) => ({
+  value: d,
+  label: t.demandOptions[d].label,
+  hint: t.demandOptions[d].hint,
+}));
 
 const EFFORT = [
   { value: '1', label: t.effort.light },
@@ -31,6 +38,7 @@ export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => v
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [effort, setEffort] = useState<'1' | '2' | '3' | '4'>('2');
+  const [demand, setDemand] = useState<PlanDemand>('attention');
   const [essential, setEssential] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -49,12 +57,14 @@ export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => v
         title: name,
         kind: 'task',
         day,
-        costPoints: Number(effort),
+        demand,
+        costPoints: demand === 'rest' ? 0 : Number(effort),
         essential,
       });
       setTitle('');
       setEssential(false);
       setEffort('2');
+      setDemand('attention');
       setMessage(null);
       setOpen(false);
       onAdded();
@@ -80,15 +90,25 @@ export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => v
         style={styles.input}
         maxFontSizeMultiplier={2}
       />
-      <Text size="small" tone="muted">
-        {t.effortHint}
-      </Text>
-      <SegmentedControl
-        accessibilityLabel={t.effortLabel}
-        value={effort}
-        options={EFFORT}
-        onChange={setEffort}
+      <Dropdown
+        label={t.demandLabel}
+        options={DEMAND_OPTIONS}
+        value={demand}
+        onChange={setDemand}
       />
+      {demand !== 'rest' && (
+        <>
+          <Text size="small" tone="muted">
+            {t.effortHint}
+          </Text>
+          <SegmentedControl
+            accessibilityLabel={t.effortLabel}
+            value={effort}
+            options={EFFORT}
+            onChange={setEffort}
+          />
+        </>
+      )}
       <View style={styles.switchRow}>
         <Text style={styles.grow}>{t.essential}</Text>
         <Switch

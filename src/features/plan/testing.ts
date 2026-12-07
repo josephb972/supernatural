@@ -22,6 +22,7 @@ export function item(o: Partial<PlanItem> & { title?: string } = {}): PlanItem {
     endAt: null,
     costPoints: 1,
     kind: 'task',
+    demand: 'attention',
     essential: false,
     status: 'kept',
     originDay: null,

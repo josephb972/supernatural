@@ -2,7 +2,16 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors } from './tokens';
 
-export type IconName = 'sun' | 'calendar' | 'plus' | 'minus' | 'chart' | 'passport' | 'check';
+export type IconName =
+  | 'sun'
+  | 'calendar'
+  | 'plus'
+  | 'minus'
+  | 'chart'
+  | 'passport'
+  | 'check'
+  | 'chevronDown'
+  | 'chevronUp';
 
 type Props = { name: IconName; size?: number; color?: string };
 
@@ -48,6 +57,8 @@ export function Icon({ name, size = 24, color = colors.ink }: Props) {
           <Path d="M6 16c.6-1.6 5.4-1.6 6 0M14 10h4M14 14h4" />
         </>
       )}
+      {name === 'chevronDown' && <Path d="M6 9l6 6 6-6" />}
+      {name === 'chevronUp' && <Path d="M6 15l6-6 6 6" />}
       {name === 'check' && <Path d="M5 13l4 4L19 7" />}
     </Svg>
   );
