@@ -22,6 +22,13 @@ module.exports = defineConfig([
   expo,
   prettier,
   {
+    files: ['scripts/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { __dirname: 'readonly', require: 'readonly', console: 'readonly', process: 'readonly' },
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     plugins: { 'react-native-a11y': a11y },
     rules: Object.fromEntries(a11yRules.map((r) => [`react-native-a11y/${r}`, 'error'])),
