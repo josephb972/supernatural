@@ -1,10 +1,14 @@
-import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { useRouter } from 'expo-router';
 
-export default function PatternsScreen() {
+import { PatternsScreen } from '@/features/insights';
+
+export default function PatternsRoute() {
+  const router = useRouter();
   return (
-    <PlaceholderScreen
-      title="Patterns"
-      hint="Pain, energy and mood patterns arrive in Prompt 3.6."
+    <PatternsScreen
+      onOpenEvidence={(i) =>
+        router.push({ pathname: '/evidence', params: { title: i.title, days: i.days.join(',') } })
+      }
     />
   );
 }
