@@ -21,6 +21,7 @@ Release candidate: version [VERSION], build [BUILD], date [DATE].
 - [ ] **BLOCKER** Export, import and erase work on a real phone.
 - [ ] Airplane mode: everything works.
 - [ ] Manifest check: the release build's merged Android manifest requests only the expected permissions.
+  - `INTERNET` is blocked in the `production` EAS profile only (`app.config.js`); preview and development builds keep it for Metro. Confirm it is absent from the production bundle's merged manifest (e.g. `bundletool dump manifest`).
 
 ## C. People
 - [ ] **BLOCKER** The 7-day pilot is done and there are no open P0 items (`docs/pilot-plan.md`).

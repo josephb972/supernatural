@@ -4,7 +4,21 @@ import { join } from 'node:path';
 
 const root = join(__dirname, '..');
 const json = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
-const app = json('app.json').expo;
+// The config is dynamic (app.config.js), so test what each EAS build profile resolves to.
+const INTERNET = 'android.permission.INTERNET';
+function resolveApp(profile?: string) {
+  const saved = process.env.EAS_BUILD_PROFILE;
+  if (profile === undefined) delete process.env.EAS_BUILD_PROFILE;
+  else process.env.EAS_BUILD_PROFILE = profile;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('../app.config.js')();
+  } finally {
+    if (saved === undefined) delete process.env.EAS_BUILD_PROFILE;
+    else process.env.EAS_BUILD_PROFILE = saved;
+  }
+}
+const app = resolveApp('preview');
 const eas = json('eas.json');
 const pkg = json('package.json');
 
@@ -35,6 +49,27 @@ describe('app config', () => {
     ]) {
       expect(app.android.blockedPermissions).toContain(`android.permission.${p}`);
     }
+  });
+
+  it('blocks INTERNET in production builds only (the app makes no network calls of its own)', () => {
+    expect(resolveApp('production').android.blockedPermissions).toContain(INTERNET);
+    for (const profile of ['development', 'preview', undefined]) {
+      expect(resolveApp(profile).android.blockedPermissions).not.toContain(INTERNET);
+    }
+  });
+
+  it('is otherwise identical in every profile', () => {
+    const strip = (c: typeof app) => ({
+      ...c,
+      android: {
+        ...c.android,
+        blockedPermissions: c.android.blockedPermissions.filter((p: string) => p !== INTERNET),
+      },
+    });
+    expect(strip(resolveApp('production'))).toEqual(strip(resolveApp('preview')));
+    expect(resolveApp('production').extra.eas.projectId).toBe(
+      'c8265a60-3dfc-4655-aa03-8b0f90c7e9c4',
+    );
   });
 
   it('asks for permissions with kind, specific reasons', () => {

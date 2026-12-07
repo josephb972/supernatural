@@ -12,13 +12,13 @@ Native modules (SQLCipher, calendar, notifications, biometrics) mean **Expo Go c
 
 First-time setup (a person must do these, they need accounts):
 1. Create an Expo account and run `eas init`; set the project owner.
-2. Choose the real app id and put it in `app.json` (`android.package`, `ios.bundleIdentifier`). Do this once; it cannot change after publishing.
+2. Choose the real app id and put it in `app.config.js` (`android.package`, `ios.bundleIdentifier`). Do this once; it cannot change after publishing.
 3. Apple Developer account (paid) and Google Play Console account (one-off fee). Create the app records. Put the App Store Connect app id in `eas.json`.
 4. `eas credentials` for signing keys (let EAS manage them, and store a backup of the Android upload key safely).
 5. `npm run release:check` until it reports no blockers.
 
 ## Versioning
-- `version` in `app.json` is the user-facing semantic version: **MAJOR** = a data-format or behaviour break, **MINOR** = new features, **PATCH** = fixes.
+- `version` in `app.config.js` is the user-facing semantic version: **MAJOR** = a data-format or behaviour break, **MINOR** = new features, **PATCH** = fixes.
 - Build numbers (`buildNumber` / `versionCode`) are bumped by EAS (`autoIncrement`, `appVersionSource: remote`).
 - Every release gets a `CHANGELOG.md` entry and a git tag `v1.0.0`.
 - **Database schema** changes are forward-only migrations (`src/db/migrations.ts`). A MINOR/MAJOR release that adds a migration must say so in the changelog.

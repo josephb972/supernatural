@@ -12,7 +12,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, p))).digest('hex');
 const blockers = [];
 
-const app = JSON.parse(read('app.json')).expo;
+const app = require('../app.config.js')();
 const eas = JSON.parse(read('eas.json'));
 
 if (/example/i.test(app.android.package)) blockers.push(`Android package is a placeholder (${app.android.package}). Choose your own id.`);
