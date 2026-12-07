@@ -8,6 +8,7 @@
     "expo-calendar": "~58.0.8",
     "expo-constants": "~58.0.16",
     "expo-crypto": "^58.0.9",
+    "expo-dev-client": "~58.0.22",
     "expo-document-picker": "~58.0.5",
     "expo-file-system": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -59,7 +60,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm test",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "release:check": "node scripts/release-check.js"
   },
   "private": true
 }

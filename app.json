@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F7F2EA",
+        "backgroundColor": "#1F5F63",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -23,7 +23,9 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO"
-      ]
+      ],
+      "package": "com.example.lumen",
+      "versionCode": 1
     },
     "web": {
       "output": "static",
@@ -62,10 +64,17 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-dev-client"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.lumen",
+      "buildNumber": "1",
+      "supportsTablet": false
+    },
+    "description": "A calm daily companion for pain, energy and mood. Not a medical device."
   }
 }
