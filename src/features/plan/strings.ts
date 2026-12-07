@@ -26,3 +26,52 @@ export const planStrings = {
   retry: 'Try again',
   notes: 'Worth knowing',
 } as const;
+
+export const calendarStrings = {
+  title: 'Bring in your calendar?',
+  optional: 'This is optional. Lumen works fine without it.',
+  points: [
+    {
+      heading: 'What Lumen reads',
+      body: 'The titles and times of today’s events, only to plan your day. Never notes, places or guests.',
+    },
+    {
+      heading: 'What Lumen keeps',
+      body: 'On your phone only: each event’s title and time. Nothing is sent anywhere.',
+    },
+    {
+      heading: 'What Lumen changes',
+      body: 'Nothing of yours. If a lighter plan moves an event, Lumen puts a copy in its own separate “Lumen” calendar. Your own events are never edited or deleted.',
+    },
+  ],
+  allow: 'Allow calendar access',
+  notNow: 'Not now',
+  done: 'Done',
+  result: {
+    allowed: 'Connected. Your events will appear in your plan.',
+    declined:
+      'That is okay. Lumen works without it: you can add things by hand, and change this any time in your phone’s settings.',
+    unavailable: 'This device has no calendar Lumen can use. You can add things by hand.',
+    error:
+      'We could not reach your calendar just now. Nothing was changed. You can try again later.',
+  },
+  card: 'Bring your calendar into the plan, or add things by hand.',
+  connect: 'Connect your calendar',
+  revoked: 'Calendar access is off in your phone’s settings, so only items you added show here.',
+  failed: 'We could not reach your calendar just now. Your plan still works.',
+} as const;
+
+export const addItemStrings = {
+  open: 'Add something to today',
+  heading: 'Add to today',
+  titleLabel: 'What is it?',
+  titlePlaceholder: 'For example: Short walk',
+  effortLabel: 'How much effort',
+  effortHint: 'How much energy it takes you.',
+  effort: { light: 'Light', medium: 'Medium', heavy: 'Heavy', veryHeavy: 'Very heavy' },
+  essential: 'It needs to happen today',
+  add: 'Add to today',
+  cancel: 'Cancel',
+  needTitle: 'Give it a short name, then add it.',
+  error: 'That did not save. Nothing is lost; you can try again.',
+} as const;

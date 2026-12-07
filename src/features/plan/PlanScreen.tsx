@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { DAY_MODES, type DayMode } from '@/db/models';
 import { formatClock, formatDayLong } from '@/lib/dates';
+import { useCalendar } from '@/lib/calendar/context';
 import { useNow, useRepositories, useToday } from '@/lib/repositories';
 import {
   Button,
@@ -19,11 +20,15 @@ import {
 import { lowerMode, type PlannedItem } from './engine';
 import { MODE_NAME, MODE_SHORT } from './modes';
 import { buildPlan, withLightenFrom, withMode, withPinned, type BuiltPlan } from './service';
-import { planStrings as t } from './strings';
+import { AddItemForm } from './AddItemForm';
+import { getChoice, type CalendarChoice } from './calendarSync';
+import { calendarStrings as cal, planStrings as t } from './strings';
 
 type Props = {
   /** Opens the check-in when there is none yet today. */
   onOpenCheckIn: () => void;
+  /** Opens the calendar explainer. */
+  onOpenCalendar?: () => void;
 };
 
 const BAR_HEIGHT = 14;
@@ -47,9 +52,11 @@ const TAG_LABEL: Record<TagKind, string> = {
   bonus: 'Bonus',
 };
 
-export function PlanScreen({ onOpenCheckIn }: Props) {
+export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
   const repos = useRepositories();
   const now = useNow();
+  const port = useCalendar();
+  const [choice, setChoiceState] = useState<CalendarChoice>(null);
   const today = useToday();
   const [built, setBuilt] = useState<BuiltPlan | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -60,7 +67,7 @@ export function PlanScreen({ onOpenCheckIn }: Props) {
     async (patch?: Parameters<typeof buildPlan>[2], then?: string) => {
       setBusy(true);
       try {
-        const b = await buildPlan(repos, today, patch);
+        const b = await buildPlan(repos, today, patch, port);
         setBuilt(b);
         setFailed(false);
         setMessage(then ?? null);
@@ -70,14 +77,17 @@ export function PlanScreen({ onOpenCheckIn }: Props) {
         setBusy(false);
       }
     },
-    [repos, today],
+    [repos, today, port],
   );
 
   useEffect(() => {
     let cancelled = false;
-    buildPlan(repos, today)
-      .then((b) => {
-        if (!cancelled) setBuilt(b);
+    buildPlan(repos, today, undefined, port)
+      .then(async (b) => {
+        const c = await getChoice(repos);
+        if (cancelled) return;
+        setChoiceState(c);
+        setBuilt(b);
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -85,7 +95,7 @@ export function PlanScreen({ onOpenCheckIn }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [repos, today]);
+  }, [repos, today, port]);
 
   if (failed) {
     return (
@@ -193,6 +203,17 @@ export function PlanScreen({ onOpenCheckIn }: Props) {
           ))}
         </>
       )}
+
+      <AddItemForm day={today} onAdded={() => void run()} />
+
+      {port && choice !== 'allowed' && onOpenCalendar && (
+        <Card>
+          <Text>{cal.card}</Text>
+          <Button variant="secondary" title={cal.connect} onPress={onOpenCalendar} />
+        </Card>
+      )}
+      {built.calendar === 'revoked' && <Text tone="muted">{cal.revoked}</Text>}
+      {built.calendar === 'error' && <Text tone="muted">{cal.failed}</Text>}
 
       {message && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" bold tone="teal">

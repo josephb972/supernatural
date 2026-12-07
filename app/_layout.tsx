@@ -7,10 +7,13 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import type { Repositories } from '@/db';
 import { openLumen } from '@/db/expo';
 import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { CalendarProvider } from '@/lib/calendar/context';
+import { expoCalendarPort } from '@/lib/calendar/expo';
 import { RepositoriesProvider } from '@/lib/repositories';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -46,17 +49,19 @@ export default function RootLayout() {
 
   return (
     <RepositoriesProvider repos={repos}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen
-          name="log"
-          options={{
-            presentation: 'formSheet',
-            sheetAllowedDetents: [0.92],
-            sheetGrabberVisible: true,
-          }}
-        />
-      </Stack>
+      <CalendarProvider port={Platform.OS === 'web' ? null : expoCalendarPort}>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen
+            name="log"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.92],
+              sheetGrabberVisible: true,
+            }}
+          />
+        </Stack>
+      </CalendarProvider>
     </RepositoriesProvider>
   );
 }

@@ -23,6 +23,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-calendar",
+        {
+          "calendarPermission": "Lumen reads the titles and times of your events to plan your day. It never changes your own events."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F7F2EA",

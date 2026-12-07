@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { StyleSheet, Switch, TextInput, View } from 'react-native';
+
+import type { DayString } from '@/db/models';
+import { useRepositories } from '@/lib/repositories';
+import {
+  Button,
+  Card,
+  colors,
+  fontFamily,
+  fontSize,
+  MIN_TOUCH,
+  radius,
+  SegmentedControl,
+  space,
+  Text,
+} from '@/ui';
+
+import { addItemStrings as t } from './strings';
+
+const EFFORT = [
+  { value: '1', label: t.effort.light },
+  { value: '2', label: t.effort.medium },
+  { value: '3', label: t.effort.heavy },
+  { value: '4', label: t.effort.veryHeavy },
+] as const;
+
+/** Manual items, so the app is fully usable without a calendar. */
+export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => void }) {
+  const { planItems } = useRepositories();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [effort, setEffort] = useState<'1' | '2' | '3' | '4'>('2');
+  const [essential, setEssential] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  if (!open) {
+    return <Button variant="secondary" title={t.open} onPress={() => setOpen(true)} />;
+  }
+
+  async function add() {
+    const name = title.trim();
+    if (!name) {
+      setMessage(t.needTitle);
+      return;
+    }
+    try {
+      await planItems.create({
+        title: name,
+        kind: 'task',
+        day,
+        costPoints: Number(effort),
+        essential,
+      });
+      setTitle('');
+      setEssential(false);
+      setEffort('2');
+      setMessage(null);
+      setOpen(false);
+      onAdded();
+    } catch {
+      setMessage(t.error);
+    }
+  }
+
+  return (
+    <Card>
+      <Text accessibilityRole="header" bold>
+        {t.heading}
+      </Text>
+      <TextInput
+        value={title}
+        onChangeText={(v) => {
+          setTitle(v);
+          setMessage(null);
+        }}
+        accessibilityLabel={t.titleLabel}
+        placeholder={t.titlePlaceholder}
+        placeholderTextColor={colors.muted}
+        style={styles.input}
+        maxFontSizeMultiplier={2}
+      />
+      <Text size="small" tone="muted">
+        {t.effortHint}
+      </Text>
+      <SegmentedControl
+        accessibilityLabel={t.effortLabel}
+        value={effort}
+        options={EFFORT}
+        onChange={setEffort}
+      />
+      <View style={styles.switchRow}>
+        <Text style={styles.grow}>{t.essential}</Text>
+        <Switch
+          accessibilityRole="switch"
+          accessibilityLabel={t.essential}
+          value={essential}
+          onValueChange={setEssential}
+          trackColor={{ false: colors.controlBorder, true: colors.teal }}
+          thumbColor={colors.surface}
+        />
+      </View>
+      {message && (
+        <Text accessibilityRole="alert" tone="severe" bold>
+          {message}
+        </Text>
+      )}
+      <Button title={t.add} onPress={() => void add()} />
+      <Button title={t.cancel} variant="quiet" onPress={() => setOpen(false)} />
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  input: {
+    minHeight: MIN_TOUCH,
+    borderWidth: 2,
+    borderColor: colors.controlBorder,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surface,
+    paddingHorizontal: space.md,
+    color: colors.ink,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+  },
+  switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
+  grow: { flex: 1 },
+});
