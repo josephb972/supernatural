@@ -82,6 +82,7 @@ export default function RootLayout() {
                   <Stack.Screen name="summary" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="reminders" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="clinician" options={{ presentation: 'fullScreenModal' }} />
                 </Stack>
               </PrivacyCover>

@@ -8,6 +8,7 @@ export default function SettingsRoute() {
   return (
     <SettingsScreen
       version={Constants.expoConfig?.version ?? '1.0.0'}
+      onOpenFeedback={() => router.push('/feedback')}
       onErased={() => router.replace('/')}
     />
   );
