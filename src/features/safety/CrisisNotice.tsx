@@ -1,17 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { helpLinesFor, spaceNumber } from '@/lib/crisis';
 import { useRepositories } from '@/lib/repositories';
 import { Button, Card, space, Text } from '@/ui';
 
+import { dial } from './dial';
 import { crisisStrings as t } from './strings';
 
 type Contact = { name: string; phone: string };
-
-function dial(number: string) {
-  Linking.openURL(`tel:${number.replace(/\s+/g, '')}`).catch(() => {});
-}
 
 /**
  * Shown calmly and prominently when a note mentions self-harm. Never blocks saving.

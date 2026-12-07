@@ -47,9 +47,11 @@ import { painStrings as t } from './strings';
 type Props = {
   /** Called when the sheet should close. */
   onClose: () => void;
+  /** Flare mode: only where it hurts and how strong. Everything else is skipped. */
+  simple?: boolean;
 };
 
-export function PainLogScreen({ onClose }: Props) {
+export function PainLogScreen({ onClose, simple = false }: Props) {
   const { painEntries } = useRepositories();
   const now = useNow();
   const [form, setForm] = useState<PainFormState>(() => emptyForm(now()));
@@ -140,31 +142,33 @@ export function PainLogScreen({ onClose }: Props) {
       )}
 
       {/* When */}
-      <Section title={t.when.heading}>
-        <View style={styles.rowBetween}>
-          <Text size="large" bold>
-            {form.occurredAt === now() ? `${t.when.now}, ${whenLabel}` : whenLabel}
-          </Text>
-          <Button
-            variant="quiet"
-            title={changingTime ? t.when.done : t.when.change}
-            accessibilityLabel={changingTime ? t.when.done : `${t.when.change} time`}
-            onPress={() => setChangingTime((v) => !v)}
-          />
-        </View>
-        {changingTime && (
-          <View style={styles.wrap}>
-            {whenOptions(now()).map((o) => (
-              <Chip
-                key={o.key}
-                label={o.label}
-                selected={form.occurredAt === o.at}
-                onToggle={() => patch({ occurredAt: o.at })}
-              />
-            ))}
+      {!simple && (
+        <Section title={t.when.heading}>
+          <View style={styles.rowBetween}>
+            <Text size="large" bold>
+              {form.occurredAt === now() ? `${t.when.now}, ${whenLabel}` : whenLabel}
+            </Text>
+            <Button
+              variant="quiet"
+              title={changingTime ? t.when.done : t.when.change}
+              accessibilityLabel={changingTime ? t.when.done : `${t.when.change} time`}
+              onPress={() => setChangingTime((v) => !v)}
+            />
           </View>
-        )}
-      </Section>
+          {changingTime && (
+            <View style={styles.wrap}>
+              {whenOptions(now()).map((o) => (
+                <Chip
+                  key={o.key}
+                  label={o.label}
+                  selected={form.occurredAt === o.at}
+                  onToggle={() => patch({ occurredAt: o.at })}
+                />
+              ))}
+            </View>
+          )}
+        </Section>
+      )}
 
       {/* Where */}
       <Section title={t.where.heading} hint={t.where.hint}>
@@ -209,18 +213,20 @@ export function PainLogScreen({ onClose }: Props) {
       </Section>
 
       {/* Feel */}
-      <Section title={t.feel.heading}>
-        <View style={styles.wrap}>
-          {PAIN_TYPES.map((k) => (
-            <Chip
-              key={k}
-              label={t.types[k]}
-              selected={form.types.includes(k)}
-              onToggle={(on) => patch({ types: toggleIn(form.types, k, on) })}
-            />
-          ))}
-        </View>
-      </Section>
+      {!simple && (
+        <Section title={t.feel.heading}>
+          <View style={styles.wrap}>
+            {PAIN_TYPES.map((k) => (
+              <Chip
+                key={k}
+                label={t.types[k]}
+                selected={form.types.includes(k)}
+                onToggle={(on) => patch({ types: toggleIn(form.types, k, on) })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
 
       {/* Strength */}
       <Section title={t.strength.heading}>
@@ -233,80 +239,88 @@ export function PainLogScreen({ onClose }: Props) {
       </Section>
 
       {/* Duration */}
-      <Section title={t.duration.heading}>
-        <View style={styles.wrap}>
-          {DURATION_KINDS.map((k) => (
-            <Chip
-              key={k}
-              label={t.durations[k]}
-              selected={form.durationKind === k}
-              onToggle={(on) => patch({ durationKind: on ? k : null })}
+      {!simple && (
+        <Section title={t.duration.heading}>
+          <View style={styles.wrap}>
+            {DURATION_KINDS.map((k) => (
+              <Chip
+                key={k}
+                label={t.durations[k]}
+                selected={form.durationKind === k}
+                onToggle={(on) => patch({ durationKind: on ? k : null })}
+              />
+            ))}
+          </View>
+          <View style={styles.switchRow}>
+            <Text style={styles.grow}>{t.duration.ongoing}</Text>
+            <Switch
+              accessibilityRole="switch"
+              accessibilityLabel={t.duration.ongoing}
+              value={form.ongoing}
+              onValueChange={(v) => patch({ ongoing: v })}
+              trackColor={{ false: colors.controlBorder, true: colors.teal }}
+              thumbColor={colors.surface}
             />
-          ))}
-        </View>
-        <View style={styles.switchRow}>
-          <Text style={styles.grow}>{t.duration.ongoing}</Text>
-          <Switch
-            accessibilityRole="switch"
-            accessibilityLabel={t.duration.ongoing}
-            value={form.ongoing}
-            onValueChange={(v) => patch({ ongoing: v })}
-            trackColor={{ false: colors.controlBorder, true: colors.teal }}
-            thumbColor={colors.surface}
-          />
-        </View>
-      </Section>
+          </View>
+        </Section>
+      )}
 
       {/* Triggers */}
-      <Section title={t.triggers.heading}>
-        <View style={styles.wrap}>
-          {PAIN_TRIGGERS.map((k) => (
-            <Chip
-              key={k}
-              label={t.triggerLabels[k]}
-              selected={form.triggers.includes(k)}
-              onToggle={(on) => patch({ triggers: toggleIn(form.triggers, k, on) })}
-            />
-          ))}
-        </View>
-      </Section>
+      {!simple && (
+        <Section title={t.triggers.heading}>
+          <View style={styles.wrap}>
+            {PAIN_TRIGGERS.map((k) => (
+              <Chip
+                key={k}
+                label={t.triggerLabels[k]}
+                selected={form.triggers.includes(k)}
+                onToggle={(on) => patch({ triggers: toggleIn(form.triggers, k, on) })}
+              />
+            ))}
+          </View>
+        </Section>
+      )}
 
       {/* Mind */}
-      <Section title={t.mind.heading}>
-        <ScalePills
-          tone="mind"
-          labels={t.mind.labels}
-          accessibilityLabel="Mind"
-          value={form.mindState}
-          onChange={(v: ScaleValue) => patch({ mindState: v })}
-        />
-      </Section>
+      {!simple && (
+        <Section title={t.mind.heading}>
+          <ScalePills
+            tone="mind"
+            labels={t.mind.labels}
+            accessibilityLabel="Mind"
+            value={form.mindState}
+            onChange={(v: ScaleValue) => patch({ mindState: v })}
+          />
+        </Section>
+      )}
 
       {/* Note */}
-      <Section title={t.note.heading}>
-        <TextInput
-          ref={noteRef}
-          multiline
-          value={form.note}
-          onChangeText={(v) => patch({ note: v })}
-          placeholder={t.note.placeholder}
-          placeholderTextColor={colors.muted}
-          accessibilityLabel={t.note.label}
-          accessibilityHint={t.note.dictateTip}
-          style={styles.input}
-          maxFontSizeMultiplier={2}
-        />
-        <Button
-          variant="secondary"
-          title={t.note.speak}
-          accessibilityHint={t.note.speakHint}
-          onPress={() => noteRef.current?.focus()}
-        />
-        <Text size="small" tone="muted">
-          {t.note.dictateTip}
-        </Text>
-        {noteCrisis && <CrisisNotice />}
-      </Section>
+      {!simple && (
+        <Section title={t.note.heading}>
+          <TextInput
+            ref={noteRef}
+            multiline
+            value={form.note}
+            onChangeText={(v) => patch({ note: v })}
+            placeholder={t.note.placeholder}
+            placeholderTextColor={colors.muted}
+            accessibilityLabel={t.note.label}
+            accessibilityHint={t.note.dictateTip}
+            style={styles.input}
+            maxFontSizeMultiplier={2}
+          />
+          <Button
+            variant="secondary"
+            title={t.note.speak}
+            accessibilityHint={t.note.speakHint}
+            onPress={() => noteRef.current?.focus()}
+          />
+          <Text size="small" tone="muted">
+            {t.note.dictateTip}
+          </Text>
+          {noteCrisis && <CrisisNotice />}
+        </Section>
+      )}
 
       {message && (
         <Text accessibilityRole="alert" tone="severe" bold>

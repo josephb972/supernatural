@@ -8,6 +8,7 @@ export default function TodayRoute() {
     <TodayScreen
       onCheckedIn={() => router.push('/plan')}
       onOpenReminders={() => router.push('/reminders')}
+      onLogPain={(simple) => router.push(simple ? '/log?simple=1' : '/log')}
     />
   );
 }
