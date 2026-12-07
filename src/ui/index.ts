@@ -6,6 +6,8 @@ export { Chip } from './Chip';
 export { SegmentedControl } from './SegmentedControl';
 export { Card } from './Card';
 export { ScalePills, type ScaleValue } from './ScalePills';
+export { Dropdown } from './Dropdown';
+export { SunScale } from './SunScale';
 export { PainStrength, painLabel } from './PainStrength';
 export { Tag, type TagKind } from './Tag';
 export { TabBar, type TabItem } from './TabBar';

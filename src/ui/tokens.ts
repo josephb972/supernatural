@@ -25,6 +25,18 @@ export const colors = {
   laterDeep: '#7A2E10',
 } as const;
 
+/**
+ * Half-sun slider look for levels 1 to 5: dusk to full daylight.
+ * Colour is decoration only; the level is always also a number and a word.
+ */
+export const sunLevels = [
+  { skyTop: '#222D45', skyBottom: '#56668A', sun: '#B9C2D9', glow: '#8E9BC0' },
+  { skyTop: '#4B4A73', skyBottom: '#C98A86', sun: '#E8835A', glow: '#E8835A' },
+  { skyTop: '#D9A27C', skyBottom: '#F6D3A0', sun: '#F2A33C', glow: '#F2A33C' },
+  { skyTop: '#F4CE72', skyBottom: '#FCE9AE', sun: '#F7C531', glow: '#F7C531' },
+  { skyTop: '#FFC93C', skyBottom: '#FFF1BC', sun: '#FFD93D', glow: '#FFD93D' },
+] as const;
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24 } as const;
 export const radius = { sm: 14, md: 20, pill: 999 } as const;
 

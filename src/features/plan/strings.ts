@@ -25,6 +25,18 @@ export const planStrings = {
   loadError: 'We could not build the plan just now. Nothing is lost; you can try again.',
   retry: 'Try again',
   notes: 'Worth knowing',
+  step: (n: number) => `Step ${n}`,
+  orderHint: 'Items run in this order. There is no clock to chase.',
+  demandHeading: 'Energy by kind of effort',
+  demandUse: (name: string, used: number, pool: number) => `${name}: ${used} of ${pool} points`,
+  demandOver: (n: number) => `${n} over`,
+  demandSplit: (physicalMore: boolean, mindMore: boolean) =>
+    physicalMore && !mindMore
+      ? 'Your body has more to give than your mind today, so physical tasks get more points.'
+      : mindMore && !physicalMore
+        ? 'Your mind has more to give than your body today, so attention and emotional tasks get more points.'
+        : 'Body and mind feel about the same today, so points are shared evenly.',
+  demandNames: { physical: 'Physical', attention: 'Attention', emotional: 'Emotional' },
 } as const;
 
 export const calendarStrings = {
@@ -68,6 +80,13 @@ export const addItemStrings = {
   titlePlaceholder: 'For example: Short walk',
   effortLabel: 'How much effort',
   effortHint: 'How much energy it takes you.',
+  demandLabel: 'What kind of effort is it?',
+  demandOptions: {
+    physical: { label: 'Physically demanding', hint: 'Moving, lifting, cooking, walking' },
+    attention: { label: 'Attention demanding', hint: 'Focus, admin, phone calls, thinking' },
+    emotional: { label: 'Emotionally demanding', hint: 'Hard conversations, people, worries' },
+    rest: { label: 'Rest or easy', hint: 'Costs nothing' },
+  },
   effort: { light: 'Light', medium: 'Medium', heavy: 'Heavy', veryHeavy: 'Very heavy' },
   essential: 'It needs to happen today',
   add: 'Add to today',

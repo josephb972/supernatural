@@ -17,6 +17,7 @@ import {
   type DayString,
   type EpochMs,
   type PainEntry,
+  type PlanDemand,
   type PlanItem,
   type PlanItemKind,
   type PlanItemStatus,
@@ -72,6 +73,7 @@ export interface PlannedItem {
   id: string;
   title: string;
   kind: PlanItemKind;
+  demand: PlanDemand;
   essential: boolean;
   status: PlanItemStatus;
   /** Cost in this plan (halved when shortened). */
@@ -367,6 +369,7 @@ export function planDay(input: EngineInput): EngineResult {
         endAt: to,
         costPoints: 0,
         kind: 'rest',
+        demand: 'rest',
         essential: true,
         status: 'kept',
         originDay: null,
@@ -439,6 +442,7 @@ export function planDay(input: EngineInput): EngineResult {
     id: w.src.id,
     title: w.src.title,
     kind: w.src.kind,
+    demand: w.src.demand,
     essential: isEssential(w.src),
     status: w.status,
     costPoints: w.cost,

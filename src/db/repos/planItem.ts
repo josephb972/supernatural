@@ -1,8 +1,10 @@
 import {
+  PLAN_DEMANDS,
   PLAN_ITEM_KINDS,
   PLAN_ITEM_STATUSES,
   type DayString,
   type EpochMs,
+  type PlanDemand,
   type PlanItem,
   type PlanItemKind,
   type PlanItemStatus,
@@ -19,6 +21,7 @@ interface Row {
   end_at: number | null;
   cost_points: number;
   kind: string;
+  demand: string;
   essential: number;
   status: string;
   origin_day: string | null;
@@ -35,6 +38,7 @@ const toModel = (r: Row): PlanItem => ({
   endAt: r.end_at,
   costPoints: r.cost_points,
   kind: r.kind as PlanItemKind,
+  demand: r.demand as PlanDemand,
   essential: i2b(r.essential),
   status: r.status as PlanItemStatus,
   originDay: r.origin_day,
@@ -46,9 +50,22 @@ export type NewPlanItem = Pick<PlanItem, 'title' | 'kind'> &
   Partial<
     Pick<
       PlanItem,
-      'day' | 'calendarEventId' | 'startAt' | 'endAt' | 'costPoints' | 'essential' | 'status'
+      | 'day'
+      | 'calendarEventId'
+      | 'startAt'
+      | 'endAt'
+      | 'costPoints'
+      | 'essential'
+      | 'status'
+      | 'demand'
     >
   >;
+
+/** Default effort type when none is chosen: rest blocks are rest, events and tasks ask for attention. */
+export function defaultDemand(kind: PlanItemKind): PlanDemand {
+  if (kind === 'rest') return 'rest';
+  return kind === 'event' || kind === 'task' ? 'attention' : 'physical';
+}
 
 export interface Placement {
   day: DayString | null;
@@ -67,6 +84,8 @@ export function planItemRepo(db: Db, s: Services) {
       assertOneOf('kind', i.kind, PLAN_ITEM_KINDS);
       const status = i.status ?? 'kept';
       assertOneOf('status', status, PLAN_ITEM_STATUSES);
+      const demand = i.demand ?? defaultDemand(i.kind);
+      assertOneOf('demand', demand, PLAN_DEMANDS);
       const cost = i.costPoints ?? 0;
       assertInt('costPoints', cost, 0, 100);
       if (i.day != null) assertDay('day', i.day);
@@ -78,8 +97,8 @@ export function planItemRepo(db: Db, s: Services) {
       const id = s.newId();
       const t = s.now();
       await db.run(
-        `INSERT INTO plan_item (id, day, calendar_event_id, title, start_at, end_at, cost_points, kind, essential, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO plan_item (id, day, calendar_event_id, title, start_at, end_at, cost_points, kind, demand, essential, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           i.day ?? null,
@@ -89,6 +108,7 @@ export function planItemRepo(db: Db, s: Services) {
           i.endAt ?? null,
           cost,
           i.kind,
+          demand,
           b2i(i.essential ?? false),
           status,
           t,

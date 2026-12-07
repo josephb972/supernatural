@@ -1,7 +1,7 @@
 /** All check-in copy in one place for review. Kind, short, no guilt. */
 export const checkInStrings = {
   title: 'How are you today?',
-  subtitle: 'Three taps, no typing. Lumen builds your day around your answers.',
+  subtitle: 'Three taps or slides, no typing. Lumen builds your day around your answers.',
   already: 'You checked in earlier. You can change your answers any time.',
   rows: {
     energy: {

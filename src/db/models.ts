@@ -68,6 +68,10 @@ export type DayMode = (typeof DAY_MODES)[number];
 export const PLAN_ITEM_KINDS = ['event', 'task', 'rest', 'meal', 'medication'] as const;
 export type PlanItemKind = (typeof PLAN_ITEM_KINDS)[number];
 
+/** What kind of effort an item asks for. Used to split the day's energy points. */
+export const PLAN_DEMANDS = ['physical', 'attention', 'emotional', 'rest'] as const;
+export type PlanDemand = (typeof PLAN_DEMANDS)[number];
+
 export const PLAN_ITEM_STATUSES = ['kept', 'shortened', 'moved', 'optional', 'bonus'] as const;
 export type PlanItemStatus = (typeof PLAN_ITEM_STATUSES)[number];
 
@@ -133,6 +137,7 @@ export interface PlanItem {
   endAt: EpochMs | null;
   costPoints: number;
   kind: PlanItemKind;
+  demand: PlanDemand;
   essential: boolean;
   status: PlanItemStatus;
   originDay: DayString | null;
