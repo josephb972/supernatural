@@ -32,7 +32,7 @@ Release candidate: version [VERSION], build [BUILD], date [DATE].
 - [ ] **BLOCKER** Medical-device status confirmed (no diagnostic or treatment claims anywhere, including store text and screenshots).
 - [ ] **BLOCKER** Data-protection role decided: who is the controller, consent wording at first run (see `docs/data-protection-map.md`).
 - [ ] Encryption export-compliance answer decided (Apple) and Play Data safety / Health apps forms completed.
-- [ ] If the AI companion is included: spec approved, processor terms and transfer analysis done. (Not in v1.)
+- [x] AI companion: not included (owner decision). Nothing is sent off the device.
 
 ## E. Store readiness
 - [ ] **BLOCKER** Real app ids set; accounts, signing and credentials in place.

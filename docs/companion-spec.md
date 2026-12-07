@@ -1,6 +1,6 @@
 # "Log with Lumen": companion design spec (Prompt 5.1)
 
-Status: **DRAFT, waiting for your approval. No companion code exists.** Prompt 5.2 must not start until you approve this document (or tell me what to change).
+Status: **SHELVED. The owner decided on no AI features for now. No companion code exists and none should be written unless the owner asks.** Kept for reference; it has not been approved.
 
 Lumen is not a medical device. The companion turns a sentence into a *draft* entry. It does not diagnose, treat, advise on medication, or replace her doctors.
 

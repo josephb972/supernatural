@@ -62,3 +62,4 @@ Design tokens (from the concept): background `#F7F2EA`, ink `#1E2A32`, muted `#5
 5. **Wait for the user's go** before moving to the next prompt in `PROMPTS.md`. Do not start the next phase until the current "Done when" check passes.
 6. Ask only questions that block progress; otherwise proceed with sensible defaults and state them.
 7. When the user corrects something, add the missing constraint here so it never recurs.
+8. **No AI features for now (owner decision).** Do not build or propose the Claude companion (Phase 5), any call to an AI service, or any feature that sends health text off the device. Revisit only if the owner asks.
