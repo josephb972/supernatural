@@ -23,6 +23,12 @@
     "plugins": [
       "expo-router",
       [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Lumen uses Face ID to keep your medical passport private."
+        }
+      ],
+      [
         "expo-calendar",
         {
           "calendarPermission": "Lumen reads the titles and times of your events to plan your day. It never changes your own events."

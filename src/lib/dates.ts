@@ -65,3 +65,9 @@ export function formatClock(ms: EpochMs): string {
   const d = new Date(ms);
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/** "2 April 1990". */
+export function formatDate(day: DayString): string {
+  const [y, m, d] = day.split('-').map(Number) as [number, number, number];
+  return `${d} ${MONTHS[m - 1]} ${y}`;
+}

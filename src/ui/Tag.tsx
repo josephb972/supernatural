@@ -15,8 +15,8 @@ const KIND: Record<TagKind, { label: string; bg: string; fg: string }> = {
 };
 
 /** Status tag. The word is always shown, so meaning never depends on colour. */
-export function Tag({ kind }: { kind: TagKind }) {
-  const k = KIND[kind];
+export function Tag({ kind, label }: { kind: TagKind; label?: string }) {
+  const k = { ...KIND[kind], label: label ?? KIND[kind].label };
   return (
     <View accessible accessibilityLabel={k.label} style={[styles.tag, { backgroundColor: k.bg }]}>
       <Text size="caption" bold style={{ color: k.fg }}>

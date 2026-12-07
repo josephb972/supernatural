@@ -12,6 +12,9 @@ import { Platform } from 'react-native';
 import type { Repositories } from '@/db';
 import { openLumen } from '@/db/expo';
 import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { LockProvider } from '@/features/passport';
+import { PlatformProvider } from '@/lib/platform/context';
+import { expoAuthPort, expoPdfPort } from '@/lib/platform/expo';
 import { CalendarProvider } from '@/lib/calendar/context';
 import { expoCalendarPort } from '@/lib/calendar/expo';
 import { RepositoriesProvider } from '@/lib/repositories';
@@ -50,17 +53,24 @@ export default function RootLayout() {
   return (
     <RepositoriesProvider repos={repos}>
       <CalendarProvider port={Platform.OS === 'web' ? null : expoCalendarPort}>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen
-            name="log"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: [0.92],
-              sheetGrabberVisible: true,
-            }}
-          />
-        </Stack>
+        <PlatformProvider
+          auth={Platform.OS === 'web' ? null : expoAuthPort}
+          pdf={Platform.OS === 'web' ? null : expoPdfPort}
+        >
+          <LockProvider>
+            <StatusBar style="dark" />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen
+                name="log"
+                options={{
+                  presentation: 'formSheet',
+                  sheetAllowedDetents: [0.92],
+                  sheetGrabberVisible: true,
+                }}
+              />
+            </Stack>
+          </LockProvider>
+        </PlatformProvider>
       </CalendarProvider>
     </RepositoriesProvider>
   );

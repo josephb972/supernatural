@@ -11,6 +11,7 @@ module.exports = {
     '!src/db/testing/seed.ts',
     '!src/features/plan/testing.ts',
     '!src/lib/calendar/testing.ts',
+    '!src/lib/platform/testing.ts',
   ],
   // Prompt 2.2: 90%+ coverage on the data layer.
   coverageThreshold: {

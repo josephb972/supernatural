@@ -1,5 +1,15 @@
-import { PlaceholderScreen } from '@/lib/placeholder-screen';
+import { useRouter } from 'expo-router';
 
-export default function PassportScreen() {
-  return <PlaceholderScreen title="Medical passport" hint="The passport arrives in Prompt 3.7." />;
+import { PassportGate, PassportScreen } from '@/features/passport';
+
+export default function PassportRoute() {
+  const router = useRouter();
+  return (
+    <PassportGate>
+      <PassportScreen
+        onShare={() => router.push('/summary')}
+        onClinician={() => router.push('/clinician')}
+      />
+    </PassportGate>
+  );
 }

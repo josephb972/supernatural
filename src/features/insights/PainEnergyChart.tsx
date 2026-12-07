@@ -4,34 +4,9 @@ import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native
 
 import { Button, colors, fontFamily, space, Text } from '@/ui';
 
+import { CHART, layoutChart } from './chartGeometry';
 import { describeSeries, type Point, type Range } from './series';
 import { insightStrings as t } from './strings';
-
-const W = 320;
-const H = 190;
-const LEFT = 30;
-const RIGHT = 10;
-const TOP = 12;
-const BOTTOM = 26;
-const MAX_LABELS = 8;
-const AXIS_MAX = 10;
-
-type Pt = { x: number; y: number };
-
-/** Runs of consecutive points with data; a gap (not logged) breaks the line. */
-function runs(points: readonly (Pt | null)[]): Pt[][] {
-  const out: Pt[][] = [];
-  let cur: Pt[] = [];
-  for (const p of points) {
-    if (p) cur.push(p);
-    else if (cur.length) {
-      out.push(cur);
-      cur = [];
-    }
-  }
-  if (cur.length) out.push(cur);
-  return out;
-}
 
 const fmtDay = (d: string) => d.slice(5).replace('-', '/');
 
@@ -44,63 +19,53 @@ type Props = { points: readonly Point[]; range: Range };
  */
 export function PainEnergyChart({ points, range }: Props) {
   const [showNumbers, setShowNumbers] = useState(false);
-  const n = points.length;
-  const plotW = W - LEFT - RIGHT;
-  const plotH = H - TOP - BOTTOM;
-  const x = (i: number) => LEFT + (n <= 1 ? plotW / 2 : (i * plotW) / (n - 1));
-  const y = (v: number) => TOP + plotH - (v / AXIS_MAX) * plotH;
-  const painPts = points.map((p, i) => (p.pain === null ? null : { x: x(i), y: y(p.pain) }));
-  const energyPts = points.map((p, i) =>
-    p.energy === null ? null : { x: x(i), y: y(p.energy * 2) },
-  );
-  const step = Math.ceil(n / MAX_LABELS);
-  const marker = n > 14 ? 3 : 4.5;
+  const L = layoutChart(points);
+  const { w: W, h: H, left: LEFT, right: RIGHT } = CHART;
+  const marker = L.marker;
   const summary = describeSeries(points, range);
 
   return (
     <View style={styles.wrap}>
       <View accessible accessibilityRole="image" accessibilityLabel={`${t.chartTitle}. ${summary}`}>
         <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
-          {[0, 5, 10].map((g) => (
+          {L.gridY.map((g) => (
             <Line
-              key={g}
+              key={g.value}
               x1={LEFT}
               x2={W - RIGHT}
-              y1={y(g)}
-              y2={y(g)}
+              y1={g.y}
+              y2={g.y}
               stroke={colors.border}
               strokeWidth={1}
             />
           ))}
-          {[0, 5, 10].map((g) => (
+          {L.gridY.map((g) => (
             <SvgText
-              key={`l${g}`}
+              key={`l${g.value}`}
               x={LEFT - 6}
-              y={y(g) + 4}
+              y={g.y + 4}
               fontSize={11}
               fill={colors.muted}
               textAnchor="end"
               fontFamily={fontFamily.regular}
             >
-              {String(g)}
+              {String(g.value)}
             </SvgText>
           ))}
-          {points.map((p, i) =>
-            i % step === 0 ? (
-              <SvgText
-                key={p.day}
-                x={x(i)}
-                y={H - 8}
-                fontSize={11}
-                fill={colors.muted}
-                textAnchor="middle"
-                fontFamily={fontFamily.regular}
-              >
-                {p.label}
-              </SvgText>
-            ) : null,
-          )}
-          {runs(energyPts).map((r, i) => (
+          {L.labels.map((l, i) => (
+            <SvgText
+              key={`x${i}`}
+              x={l.x}
+              y={H - 8}
+              fontSize={11}
+              fill={colors.muted}
+              textAnchor="middle"
+              fontFamily={fontFamily.regular}
+            >
+              {l.text}
+            </SvgText>
+          ))}
+          {L.energyRuns.map((r, i) => (
             <Polyline
               key={`e${i}`}
               points={r.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -110,7 +75,7 @@ export function PainEnergyChart({ points, range }: Props) {
               strokeDasharray="7 5"
             />
           ))}
-          {runs(painPts).map((r, i) => (
+          {L.painRuns.map((r, i) => (
             <Polyline
               key={`p${i}`}
               points={r.map((p) => `${p.x},${p.y}`).join(' ')}
@@ -119,7 +84,7 @@ export function PainEnergyChart({ points, range }: Props) {
               strokeWidth={2.5}
             />
           ))}
-          {energyPts.map((p, i) =>
+          {L.energy.map((p, i) =>
             p ? (
               <Rect
                 key={`es${i}`}
@@ -133,7 +98,7 @@ export function PainEnergyChart({ points, range }: Props) {
               />
             ) : null,
           )}
-          {painPts.map((p, i) =>
+          {L.pain.map((p, i) =>
             p ? <Circle key={`pc${i}`} cx={p.x} cy={p.y} r={marker} fill={colors.teal} /> : null,
           )}
         </Svg>

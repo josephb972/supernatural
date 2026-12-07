@@ -4,7 +4,14 @@ import Svg, { Circle, Ellipse, Rect } from 'react-native-svg';
 import type { BodyRegion } from '@/db/models';
 import { colors, space, Text } from '@/ui';
 
-import { MAP_HEIGHT, MAP_WIDTH, MARKER, spotsFor, type BodyView } from './bodyMapLayout';
+import {
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  MARKER,
+  SILHOUETTE,
+  spotsFor,
+  type BodyView,
+} from './bodyMapLayout';
 import { regionLabel } from './form';
 
 type Props = {
@@ -60,73 +67,18 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
 const DOT = 34;
 
 function Silhouette() {
-  const fill = colors.keptSoft;
-  const stroke = colors.border;
+  const common = { fill: colors.keptSoft, stroke: colors.border, strokeWidth: 2 };
   return (
     <Svg width={MAP_WIDTH} height={MAP_HEIGHT} style={StyleSheet.absoluteFill}>
-      <Circle cx={150} cy={30} r={28} fill={fill} stroke={stroke} strokeWidth={2} />
-      <Rect
-        x={134}
-        y={56}
-        width={32}
-        height={60}
-        rx={10}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Rect
-        x={72}
-        y={112}
-        width={156}
-        height={200}
-        rx={44}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Rect
-        x={38}
-        y={124}
-        width={36}
-        height={180}
-        rx={18}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Rect
-        x={226}
-        y={124}
-        width={36}
-        height={180}
-        rx={18}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Rect
-        x={96}
-        y={300}
-        width={50}
-        height={250}
-        rx={24}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Rect
-        x={154}
-        y={300}
-        width={50}
-        height={250}
-        rx={24}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth={2}
-      />
-      <Ellipse cx={116} cy={580} rx={24} ry={14} fill={fill} stroke={stroke} strokeWidth={2} />
-      <Ellipse cx={184} cy={580} rx={24} ry={14} fill={fill} stroke={stroke} strokeWidth={2} />
+      {SILHOUETTE.map((s, i) =>
+        s.kind === 'circle' ? (
+          <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...common} />
+        ) : s.kind === 'rect' ? (
+          <Rect key={i} x={s.x} y={s.y} width={s.width} height={s.height} rx={s.rx} {...common} />
+        ) : (
+          <Ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...common} />
+        ),
+      )}
     </Svg>
   );
 }
