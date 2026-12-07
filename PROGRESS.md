@@ -2,12 +2,19 @@
 
 Update after every step. Next unchecked item is where to continue.
 
+## Where we are
+- Phases 0 to 4 and 6.1 to 6.4 are built, tested (614 tests) and CI is green on `claude/nifty-sagan-agldbr`.
+- **Now:** first test on a real Android phone. An EAS preview build (APK) is being made from the `lumen` EAS project (project id is in `app.json`). Results and bugs from the phone come next.
+- **On hold:** 5.2 (the AI companion) until you approve `docs/companion-spec.md`.
+- **Release:** NO-GO. Run `npm run release:check` to see the blockers; `docs/release/go-no-go.md` is the checklist.
+- **Device checks still to do:** `docs/device-test-script.md`.
+
 ## Phase 0: Foundation
 - [x] 0.1 Product brief, CLAUDE.md, PROGRESS.md
 - [x] 0.2 Technology decision (`docs/decisions/0001-platform.md`): Expo + TypeScript + SQLite
 
 ## Phase 1: Scaffold and design system
-- [x] 1.1 Project scaffold (Expo, TypeScript, expo-router, lint, tests, CI). Pending: confirm CI green on GitHub and app runs on a device
+- [x] 1.1 Project scaffold (Expo, TypeScript, expo-router, lint, tests, CI). CI is green on GitHub. Pending: app runs on a device (first Android build in progress)
 - [x] 1.2 Design tokens and base components (gallery, contrast check). Pending: visual check of /dev/gallery on a device
 
 ## Phase 2: Data layer
@@ -28,8 +35,10 @@ Update after every step. Next unchecked item is where to continue.
 - [x] 4.2 Flare mode. Pending: one-thumb check on a real phone
 
 ## Phase 5: Claude companion (optional)
-- [ ] 5.1 Companion design spec (written: docs/companion-spec.md, WAITING FOR YOUR APPROVAL)
-- [ ] 5.2 Implementation
+- [ ] 5.1 Companion design spec: written (`docs/companion-spec.md`), waiting for your approval before it counts as done
+  - [x] spec written
+  - [ ] approved (decisions in section 12)
+- [ ] 5.2 Implementation (on hold until 5.1 is approved)
 
 ## Phase 6: Quality, privacy, release
 - [x] 6.1 Accessibility audit. Pending: device passes A1 and A2 (docs/device-test-script.md)
@@ -59,3 +68,4 @@ Update after every step. Next unchecked item is where to continue.
 - Phase 6.2: privacy and security review (docs/security-review.md, docs/privacy-policy.md draft, docs/data-protection-map.md). Fixed in code: database encryption (SQLCipher, random key in Keychain/Keystore), Android auto-backup off, app-switcher cover and screenshot/recording blocking on passport screens, calendar copies keep real titles only on an on-device calendar, a Settings screen with export (temp file deleted), import (preview, confirm, all-or-nothing) and erase everything (data, settings, reminders, Lumen calendar copies, temp files), blocked unneeded Android permissions (checked in a generated manifest), CI fails on high-severity production dependency issues and on analytics/crash-reporting packages. npm audit: 0 high or critical; 22 moderate (3 in production tooling, 19 in test tooling). Assumption to confirm: the country is the UK (UK GDPR). Needs a human: app-wide lock decision (only the passport is locked now), legal read of the policy and data-protection map, clinical read of urgent-help and crisis wording, medical-device status, device verification of SQLCipher/keychain/FLAG_SECURE, DPIA before wide release. 598 tests.
 - Phase 6.3: docs/pilot-plan.md (7 days, one small optional idea a day, no chasing or streaks, an observation checklist, a backlog template and the rule that safety/kindness problems are always P0) and a feedback screen reached from Settings > "Share pilot feedback" (not in the main navigation): three optional questions per day (ease 1-5, one thing that helped, one thing that got in the way), kept on the phone, one entry per day, no reminder or streak, a preview of exactly what would be shared and a Share button that opens the share sheet. Placeholder left as "[her name]" and "[the person running the pilot]". The pilot needs a build on her phone (not possible from the cloud). After the pilot paste her feedback here and I will write the backlog with effort estimates. 605 tests.
 - Phase 6.4: release preparation for iOS and Android. New Lumen icon, adaptive icon, monochrome icon and splash (a soft light on deep teal; the Expo template images are gone, a designer should still approve them). `eas.json` (development, preview, production with auto-incrementing builds, Play submit to a draft internal track), `app.json` ids/versioning (ids are placeholders `com.example.lumen`), `CHANGELOG.md`, `docs/release/` (store listing copy that says "not a medical device", privacy labels, screenshots checklist, release process with staged rollout and a rollback plan, go/no-go checklist), `npm run release:check` which lists mechanical blockers (placeholders, template icons, unticked blockers; currently 7 blockers, correctly NO-GO), and CI tests that lock the release config (encryption on, backups off, no OTA updates, icon sizes, store text limits). Key rollback rule: the app refuses to open a database from a newer version, so after a release with a migration you fix forward, never roll back. Decisions for you: bundle/package id, publisher name, price, support email and policy URL, age rating answers, Apple encryption export-compliance answer, no OTA updates in v1. 614 tests.
+- Phone testing setup: EAS project `lumen` created and linked (project id in `app.json`). `eas.json` build channels removed again and `expo-updates` is NOT installed, so there are no over-the-air updates in v1 (a rollback is always another store release). Windows tip: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` lets npm run in PowerShell. Faster iteration plan: build once with `--profile development`, then `npx expo start --dev-client` on the same Wi-Fi.
