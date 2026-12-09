@@ -19,6 +19,8 @@ Update after every step. Next unchecked item is where to continue.
 
 - **Added after the pilot request:** half-sun sliders on the check-in (Energy, Body, Mind), tasks carry a kind of effort (physical, attention, emotional, rest) with a drop-down, the plan shows step numbers instead of clock times, and the day's points are split by kind using today's Body and Mind answers (`src/features/plan/demandBudget.ts`). Needs a device check: sun look and motion, drop-down, reduce-motion. Not done yet: reordering items by hand (the engine still places items by time, then shows them as steps).
 
+- **In progress: body map art (neutral only).** Plan agreed: two Nano Banana images (neutral front and back, muted clay/teal muscle style, no text, background `#F7F2EA`, same pose and scale), used as a decorative backdrop under the tap targets in `src/features/pain/BodyMap.tsx`, with a calibrated coordinate table per image, finer regions (upper arm, elbow, forearm, wrist, buttock, back of thigh, calf, and similar) with a mapping for old codes, and a migration. Images are generated with a small script (`scripts/generate-image.mjs`) calling the Gemini API; the key is a network secret named `x-goog-api-key` for `generativelanguage.googleapis.com`, never in the repo. Vercel AI Gateway and Higgsfield were tried or considered; Vercel returned 401. Generate the front first, get approval, then the back using the front as a reference.
+
 ## Phase 0: Foundation
 - [x] 0.1 Product brief, CLAUDE.md, PROGRESS.md
 - [x] 0.2 Technology decision (`docs/decisions/0001-platform.md`): Expo + TypeScript + SQLite
