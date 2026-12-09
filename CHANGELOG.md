@@ -5,6 +5,7 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ## [Unreleased] 1.0.0 (first release, not yet submitted)
 
 ### Added
+- Patterns lead with a plain "We noticed..." sentence, then the chart, with a gentler empty state.
 - Pain log with a sticky Save bar and a collapsible "Add details" section.
 - Plan as a day timeline with a Now marker, Done checkboxes, collapsible "Moved, not lost" and an Add sheet.
 - Morning check-in (energy, body, mind) that picks a Rest, Gentle, Steady, Good or Full day.

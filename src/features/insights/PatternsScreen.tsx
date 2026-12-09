@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-
 import type { DayString } from '@/db/models';
 import { addDays } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
-import { Button, Card, colors, SegmentedControl, space, Text } from '@/ui';
+import { Button, Card, EmptyState, Screen, SegmentedControl, Text, TopAppBar } from '@/ui';
 
+import { moodHeadline, painEnergyHeadline } from './headline';
 import { MoodStrip } from './MoodStrip';
 import { PainEnergyChart } from './PainEnergyChart';
 import { computeInsights, type Insight } from './rules';
@@ -19,9 +18,13 @@ type Loaded = { points: Point[]; insights: Insight[]; hasData: boolean };
 type Props = {
   /** Opens the entries behind an insight. */
   onOpenEvidence: (insight: Pick<Insight, 'title' | 'days'>) => void;
+  /** Gives the screen its floating Log pain button. */
+  onLogPain?: () => void;
+  /** Empty-state action: start a check-in. */
+  onCheckIn?: () => void;
 };
 
-export function PatternsScreen({ onOpenEvidence }: Props) {
+export function PatternsScreen({ onOpenEvidence, onLogPain, onCheckIn }: Props) {
   const repos = useRepositories();
   const today = useToday();
   const [range, setRange] = useState<Range>('7d');
@@ -63,10 +66,10 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
   }, [load, range]);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen
+      header={<TopAppBar title={t.title} />}
+      fab={onLogPain ? { label: 'Log pain', icon: 'plus', onPress: onLogPain } : undefined}
+    >
       <Text tone="muted">{t.subtitle}</Text>
 
       <SegmentedControl<Range>
@@ -94,21 +97,30 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
         </>
       )}
 
-      {data && !data.hasData && <Text tone="muted">{t.empty}</Text>}
+      {data && !data.hasData && (
+        <EmptyState
+          title={t.emptyTitle}
+          body={t.empty}
+          actionLabel={onCheckIn ? t.emptyAction : undefined}
+          onAction={onCheckIn}
+        />
+      )}
 
       {data?.hasData && (
         <>
-          <Card>
+          <Card tone="tonal">
             <Text accessibilityRole="header" bold>
               {t.chartTitle}
             </Text>
+            <Text>{painEnergyHeadline(data.points, range)}</Text>
             <PainEnergyChart points={data.points} range={range} />
           </Card>
 
-          <Card>
+          <Card tone="tonal">
             <Text accessibilityRole="header" bold>
               {t.moodTitle}
             </Text>
+            <Text>{moodHeadline(data.points, range)}</Text>
             <MoodStrip points={data.points} />
           </Card>
         </>
@@ -123,7 +135,7 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
             <Text tone="muted">{t.noticedNone}</Text>
           ) : (
             data.insights.map((i) => (
-              <Card key={i.id}>
+              <Card key={i.id} tone="hero" container="mind">
                 <Text accessibilityRole="header" bold>
                   {i.title}
                 </Text>
@@ -143,14 +155,6 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
       <Text size="small" tone="muted">
         {t.summaryNote}
       </Text>
-    </ScrollView>
+    </Screen>
   );
 }
-
-/** Room under the content so the floating Log pain button never covers the last item. */
-const FAB_CLEARANCE = 112;
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, paddingBottom: FAB_CLEARANCE, gap: space.lg },
-});

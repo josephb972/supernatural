@@ -54,7 +54,9 @@ async function open(seed?: (r: Repos) => Promise<void>) {
 describe('PatternsScreen', () => {
   it('shows a kind empty state before there is any data', async () => {
     await open();
-    expect(await screen.findByText(/Nothing to show yet/)).toBeTruthy();
+    expect(
+      await screen.findByText(/Patterns appear after a few days of check-ins. No rush./),
+    ).toBeTruthy();
     expect(screen.getByText(/needs about a week of entries/)).toBeTruthy();
     expect(screen.queryByRole('image')).toBeNull();
   });
@@ -67,6 +69,8 @@ describe('PatternsScreen', () => {
       /Pain and energy\. Pain: logged on 6 days, highest 8/,
     );
     expect(screen.getByLabelText(/^Mood\. /)).toBeTruthy();
+    expect(screen.getByText(/^We noticed pain logged on 6 days, highest 8 of 10/)).toBeTruthy();
+    expect(screen.getByText(/^We noticed mood logged on/)).toBeTruthy();
     expect(screen.getByText(/pain was 6 or higher on 3 of 3 days/)).toBeTruthy();
     await fireEvent.press(
       screen.getByRole('button', { name: 'See the entries behind: Short sleep, sore day' }),
@@ -125,7 +129,7 @@ describe('PatternsScreen', () => {
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(/could not load your patterns/);
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText(/Nothing to show yet/)).toBeTruthy();
+    expect(await screen.findByText(/No rush/)).toBeTruthy();
     spy.mockRestore();
   });
 

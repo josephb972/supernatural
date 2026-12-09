@@ -18,8 +18,9 @@ export const insightStrings = {
     'Nothing to point out yet. Lumen needs about a week of entries before it notices anything, and there is no rush.',
   seeEntries: 'See the entries',
   seeEntriesLabel: (title: string) => `See the entries behind: ${title}`,
-  empty:
-    'Nothing to show yet. Log pain or answer a check-in and your patterns will start to appear here.',
+  emptyTitle: 'Patterns appear after a few days',
+  empty: 'Patterns appear after a few days of check-ins. No rush.',
+  emptyAction: 'Check in',
   loadError: 'We could not load your patterns just now. Nothing is lost; you can try again.',
   retry: 'Try again',
   summaryNote:

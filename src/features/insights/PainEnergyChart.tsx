@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 
-import { Button, colors, fontFamily, space, Text } from '@/ui';
+import { Button, fontFamily, space, Text, useTheme } from '@/ui';
 
 import { CHART, layoutChart } from './chartGeometry';
 import { describeSeries, type Point, type Range } from './series';
@@ -18,6 +18,7 @@ type Props = { points: readonly Point[]; range: Range };
  * so both fit the same 0 to 10 scale.
  */
 export function PainEnergyChart({ points, range }: Props) {
+  const { colors } = useTheme();
   const [showNumbers, setShowNumbers] = useState(false);
   const L = layoutChart(points);
   const { w: W, h: H, left: LEFT, right: RIGHT } = CHART;

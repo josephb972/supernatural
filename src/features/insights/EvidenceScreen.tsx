@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-
 import type { CheckIn, DayString, PainEntry } from '@/db/models';
 import { painStrings } from '@/features/pain/strings';
 import { formatClock, formatDayLong } from '@/lib/dates';
 import { useRepositories } from '@/lib/repositories';
-import { Button, Card, colors, painLabel, space, Text } from '@/ui';
+import { Card, painLabel, Screen, Text, TopAppBar } from '@/ui';
 
 import { insightStrings as t } from './strings';
 
@@ -46,10 +44,7 @@ export function EvidenceScreen({
 
   const shown = (rows ?? []).filter((r) => r.checkIn || r.pain.length);
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.evidenceTitle}
-      </Text>
+    <Screen header={<TopAppBar title={t.evidenceTitle} onBack={onClose} />}>
       <Text tone="muted">{title}</Text>
       {rows && shown.length === 0 && <Text>{t.evidenceNone}</Text>}
       {shown.map((r) => (
@@ -80,12 +75,6 @@ export function EvidenceScreen({
           ))}
         </Card>
       ))}
-      <Button title={t.back} variant="secondary" onPress={onClose} />
-    </ScrollView>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
-});

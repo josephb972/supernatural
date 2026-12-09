@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius, space, Text } from '@/ui';
+import { makeStyles, radius, space, Text } from '@/ui';
 
 import type { Point } from './series';
 import { insightStrings as t } from './strings';
@@ -14,6 +14,7 @@ const BAR_MAX = 18;
  * so it reads without colour. Not logged is a dashed cell with a dash.
  */
 export function MoodStrip({ points }: { points: readonly Point[] }) {
+  const styles = useStyles();
   const summary = points
     .filter((p) => p.mind !== null)
     .map((p) => `${p.day.slice(5).replace('-', '/')} ${p.mind}`)
@@ -41,7 +42,7 @@ export function MoodStrip({ points }: { points: readonly Point[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: space.sm },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   cell: {
@@ -49,13 +50,13 @@ const styles = StyleSheet.create({
     height: CELL_H,
     borderRadius: radius.sm / 2,
     borderWidth: 1,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.mindSoft,
+    borderColor: c.controlBorder,
+    backgroundColor: c.mindSoft,
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 3,
     overflow: 'hidden',
   },
-  empty: { backgroundColor: colors.surface, borderStyle: 'dashed' },
-  bar: { width: '100%', backgroundColor: colors.mind },
-});
+  empty: { backgroundColor: c.surface, borderStyle: 'dashed' },
+  bar: { width: '100%', backgroundColor: c.mind },
+}));
