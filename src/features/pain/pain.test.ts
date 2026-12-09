@@ -8,7 +8,10 @@ import {
   MARKER,
   MAP_HEIGHT,
   MAP_WIDTH,
+  DETAIL_ZOOM,
+  ZOOM_LEVELS,
   type BodyView,
+  type Spot,
 } from './bodyMapLayout';
 import { painStrings as t } from './strings';
 import {
@@ -108,7 +111,7 @@ describe('quick-repeat', () => {
   });
 
   it('describes the entry in one line', () => {
-    expect(describeEntry(entry)).toBe('Right shoulder, Right hand or wrist, 7 of 10 (Severe)');
+    expect(describeEntry(entry)).toBe('Right shoulder, Right hand, 7 of 10 (Severe)');
   });
 });
 
@@ -134,46 +137,74 @@ describe('helpers', () => {
   });
 });
 
-describe.each([
-  ['body drawings', spotsFor, [...OFFERED_REGIONS]],
-  // The simple PDF outline only has the broad regions; finer ones fold into them.
-  ['PDF outline', outlineSpotsFor, BODY_REGIONS.filter((r) => outlineRegion(r) === r)],
-])('body map layout: %s', (_name, spotsFor, expected) => {
-  it.each<BodyView>(['front', 'back'])('%s view', (view) => {
-    const spots = spotsFor(view);
-    const regions = spots.map((s) => s.region);
-    expect(new Set(regions).size).toBe(regions.length);
+/** Checks a set of tap targets in screen terms: targets keep their size, positions scale with zoom. */
+function checkLayout(spots: Spot[], zoom: number) {
+  const regions = spots.map((s) => s.region);
+  expect(new Set(regions).size).toBe(regions.length);
 
-    // Every region is reachable on at least one side.
-    const all = new Set([...spotsFor('front'), ...spotsFor('back')].map((s) => s.region));
-    expect([...all].sort()).toEqual([...expected].sort());
+  for (const s of spots) {
+    const w = Math.max(s.w ?? MARKER, MARKER);
+    expect(s.x * zoom - w / 2).toBeGreaterThanOrEqual(0);
+    expect(s.x * zoom + w / 2).toBeLessThanOrEqual(MAP_WIDTH * zoom);
+    expect(s.y * zoom - MARKER / 2).toBeGreaterThanOrEqual(0);
+    expect(s.y * zoom + MARKER / 2).toBeLessThanOrEqual(MAP_HEIGHT * zoom);
+  }
 
-    for (const s of spots) {
-      const w = Math.max(s.w ?? MARKER, MARKER);
-      expect(s.x - w / 2).toBeGreaterThanOrEqual(0);
-      expect(s.x + w / 2).toBeLessThanOrEqual(MAP_WIDTH);
-      expect(s.y - MARKER / 2).toBeGreaterThanOrEqual(0);
-      expect(s.y + MARKER / 2).toBeLessThanOrEqual(MAP_HEIGHT);
+  // Tap targets never overlap, so a tap is never ambiguous.
+  for (let i = 0; i < spots.length; i++) {
+    for (let j = i + 1; j < spots.length; j++) {
+      const a = spots[i]!;
+      const b = spots[j]!;
+      const wa = Math.max(a.w ?? MARKER, MARKER);
+      const wb = Math.max(b.w ?? MARKER, MARKER);
+      const overlapX = Math.abs(a.x - b.x) * zoom < (wa + wb) / 2;
+      const overlapY = Math.abs(a.y - b.y) * zoom < MARKER;
+      expect(overlapX && overlapY).toBe(false);
     }
+  }
+}
 
-    // Tap targets never overlap, so a tap is never ambiguous.
-    for (let i = 0; i < spots.length; i++) {
-      for (let j = i + 1; j < spots.length; j++) {
-        const a = spots[i]!;
-        const b = spots[j]!;
-        const wa = Math.max(a.w ?? MARKER, MARKER);
-        const wb = Math.max(b.w ?? MARKER, MARKER);
-        const overlapX = Math.abs(a.x - b.x) < (wa + wb) / 2;
-        const overlapY = Math.abs(a.y - b.y) < MARKER;
-        expect(overlapX && overlapY).toBe(false);
-      }
-    }
+describe('body map layout: body drawings', () => {
+  it.each(ZOOM_LEVELS.flatMap((z) => (['front', 'back'] as const).map((v) => [z, v] as const)))(
+    'zoom %sx, %s view: targets are at least 48 dp and never overlap',
+    (zoom, view) => {
+      checkLayout(spotsFor(view, zoom), zoom);
+    },
+  );
+
+  it('reaches every offered region, and only wrists and ribs need zoom', () => {
+    const at = (zoom: number) =>
+      new Set([...spotsFor('front', zoom), ...spotsFor('back', zoom)].map((s) => s.region));
+    expect([...at(ZOOM_LEVELS.at(-1)!)].sort()).toEqual([...OFFERED_REGIONS].sort());
+    const needZoom = [...at(ZOOM_LEVELS.at(-1)!)].filter((r) => !at(1).has(r)).sort();
+    expect(needZoom).toEqual(['ribs_left', 'ribs_right', 'wrist_left', 'wrist_right']);
+    // Zooming in only adds targets; it never takes one away.
+    for (const r of at(1)) expect(at(DETAIL_ZOOM).has(r)).toBe(true);
+  });
+
+  it('defaults to the unzoomed map', () => {
+    expect(spotsFor('front').map((s) => s.region)).toEqual(
+      spotsFor('front', 1).map((s) => s.region),
+    );
   });
 
   it("puts the person's left on the viewer's right from the front, and left from the back", () => {
     const x = (v: BodyView) => spotsFor(v).find((s) => s.region === 'shoulder_left')!.x;
     expect(x('front')).toBeGreaterThan(MAP_WIDTH / 2);
     expect(x('back')).toBeLessThan(MAP_WIDTH / 2);
+  });
+});
+
+describe('body map layout: PDF outline', () => {
+  it.each<BodyView>(['front', 'back'])('%s view', (view) => {
+    checkLayout(outlineSpotsFor(view), 1);
+  });
+
+  it('has the broad regions only; finer ones fold into them', () => {
+    const all = new Set(
+      [...outlineSpotsFor('front'), ...outlineSpotsFor('back')].map((s) => s.region),
+    );
+    expect([...all].sort()).toEqual(BODY_REGIONS.filter((r) => outlineRegion(r) === r).sort());
   });
 });
 
@@ -190,7 +221,15 @@ describe('body regions', () => {
   });
 
   it('offers the finer regions and not the broad ones they replace', () => {
-    for (const r of ['forearm_left', 'elbow_right', 'calf_left', 'hamstring_right', 'pelvis']) {
+    for (const r of [
+      'forearm_left',
+      'elbow_right',
+      'calf_left',
+      'hamstring_right',
+      'pelvis',
+      'ribs_left',
+      'wrist_right',
+    ]) {
       expect(OFFERED_REGIONS).toContain(r);
     }
     for (const r of LEGACY_REGIONS) expect(OFFERED_REGIONS).not.toContain(r);

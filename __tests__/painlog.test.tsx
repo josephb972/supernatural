@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
-import { Linking } from 'react-native';
+import { Linking, StyleSheet as RNStyleSheet } from 'react-native';
 
 import { createTestRepos } from '@/db/testing/nodeSqlite';
 import { PainLogScreen } from '@/features/pain';
@@ -112,6 +112,35 @@ describe('PainLogScreen', () => {
     expect(mapSpot('calf_left')).toBeTruthy();
     expect(mapSpot('hamstring_right')).toBeTruthy();
     expect(mapSpot('buttock_left')).toBeTruthy();
+  });
+
+  it('zooms in for wrists and ribs, and back out', async () => {
+    await setup();
+    expect(screen.queryByTestId('map-wrist_left', { hidden: true })).toBeNull();
+    expect(screen.queryByTestId('map-ribs_right', { hidden: true })).toBeNull();
+    expect(screen.getByText('Zoom 1×', { hidden: true })).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('Zoom in', { hidden: true }));
+    expect(screen.getByText('Zoom 2×', { hidden: true })).toBeTruthy();
+    expect(mapSpot('wrist_left')).toBeTruthy();
+    expect(mapSpot('ribs_right')).toBeTruthy();
+    // The usual targets are still there, and the map is bigger.
+    expect(mapSpot('forearm_left')).toBeTruthy();
+    const canvas = screen.getByTestId('body-map-canvas', { hidden: true });
+    expect(RNStyleSheet.flatten(canvas.props.style).width).toBe(600);
+
+    await fireEvent.press(screen.getByLabelText('Zoom out', { hidden: true }));
+    expect(screen.queryByTestId('map-wrist_left', { hidden: true })).toBeNull();
+  });
+
+  it('keeps a region chosen while zoomed in after zooming out, and in the view change', async () => {
+    await setup();
+    await fireEvent.press(screen.getByLabelText('Zoom in', { hidden: true }));
+    await fireEvent.press(mapSpot('wrist_right'));
+    await fireEvent.press(screen.getByLabelText('Zoom out', { hidden: true }));
+    expect(screen.getByText('Right wrist')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Back' }));
+    expect(screen.getByText('Right wrist')).toBeTruthy();
   });
 
   it('offers a list of regions as a non-visual alternative to the map', async () => {

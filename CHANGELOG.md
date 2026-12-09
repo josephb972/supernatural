@@ -7,6 +7,7 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ### Added
 - Body drawings (front and back) behind the pain log map, with tap targets placed on the body parts.
 - Finer pain locations: upper arm, elbow, forearm, hand or wrist, left and right chest, pelvis, buttock, back of thigh, shin and calf. Older entries keep working.
+- Zoom on the body map (1×, 2×, 3×) with Zoom in and Zoom out buttons, which also unlocks wrist and rib targets.
 - Morning check-in (energy, body, mind) that picks a Rest, Gentle, Steady, Good or Full day.
 - Pain log in under 30 seconds: body map or list, quick Mild / Moderate / Severe, "Same as last time", notes, calm crisis support if a note mentions self-harm.
 - Energy-based plan engine and Plan screen: items are moved or shortened, never deleted; undo; "Lighten the rest of today".

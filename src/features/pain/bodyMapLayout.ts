@@ -8,6 +8,11 @@ export const MAP_HEIGHT = 612;
 /** Smallest tappable marker. Same as the design-system touch minimum. */
 export const MARKER = 48;
 
+/** Zoom steps of the map. At 2x, a 48 dp target covers only 24 units of the drawing. */
+export const ZOOM_LEVELS = [1, 2, 3] as const;
+/** Small areas next to bigger ones (wrist, ribs) only get a target from this zoom on. */
+export const DETAIL_ZOOM = 2;
+
 export interface Spot {
   region: BodyRegion;
   /** Centre of the tap target in map coordinates. */
@@ -15,6 +20,8 @@ export interface Spot {
   y: number;
   /** Optional wider target for big areas (chest, back). Never smaller than MARKER. */
   w?: number;
+  /** Only offered at this zoom or closer. Default 1 (always). */
+  minZoom?: number;
 }
 
 const CX = MAP_WIDTH / 2;
@@ -73,6 +80,8 @@ type ImagePart =
   | 'elbow'
   | 'forearm'
   | 'hand'
+  | 'wrist'
+  | 'ribs'
   | 'chest'
   | 'hip'
   | 'buttock'
@@ -96,10 +105,12 @@ const IMAGE_PARTS: Record<BodyView, Partial<Record<ImagePart, readonly [number, 
   front: {
     shoulder: [136, 68],
     chest: [184, 30],
-    upper_arm: [186, 80],
-    elbow: [236, 86],
-    forearm: [288, 98],
+    upper_arm: [184, 80],
+    elbow: [232, 86],
+    forearm: [280, 98],
     hand: [336, 96],
+    wrist: [304, 97],
+    ribs: [214, 50],
     hip: [284, 48],
     thigh: [348, 37],
     knee: [420, 38],
@@ -109,10 +120,12 @@ const IMAGE_PARTS: Record<BodyView, Partial<Record<ImagePart, readonly [number, 
   },
   back: {
     shoulder: [136, 68],
-    upper_arm: [190, 78],
-    elbow: [240, 84],
-    forearm: [288, 94],
+    upper_arm: [184, 78],
+    elbow: [232, 84],
+    forearm: [280, 94],
     hand: [336, 94],
+    wrist: [304, 95],
+    ribs: [214, 50],
     buttock: [292, 40],
     hamstring: [372, 27],
     knee: [437, 27],
@@ -123,12 +136,19 @@ const IMAGE_PARTS: Record<BodyView, Partial<Record<ImagePart, readonly [number, 
 };
 
 /** Tap targets on the body drawings. Left/right are the person's own, as in `sided`. */
-export function spotsFor(view: BodyView): Spot[] {
+export function spotsFor(view: BodyView, zoom: number = 1): Spot[] {
   const parts = IMAGE_PARTS[view];
   const pairs = (Object.keys(parts) as ImagePart[]).flatMap((part) => {
     const [y, dx] = parts[part]!;
-    return sided(part, view, y, dx);
+    const minZoom = DETAIL_PARTS.has(part) ? DETAIL_ZOOM : undefined;
+    return sided(part, view, y, dx).map((sp) => (minZoom ? { ...sp, minZoom } : sp));
   });
+  return withMidline(view, pairs).filter((sp) => (sp.minZoom ?? 1) <= zoom);
+}
+
+const DETAIL_PARTS: ReadonlySet<ImagePart> = new Set<ImagePart>(['wrist', 'ribs']);
+
+function withMidline(view: BodyView, pairs: Spot[]): Spot[] {
   return view === 'front'
     ? [
         { region: 'head', x: CX, y: 32 },
