@@ -25,6 +25,8 @@ export interface PainFormState {
   triggers: PainTrigger[];
   mindState: Scale5 | null;
   note: string;
+  /** Optional strength for one place; places not listed use the overall strength. */
+  regionStrength: Partial<Record<BodyRegion, number>>;
 }
 
 export function emptyForm(now: EpochMs): PainFormState {
@@ -38,6 +40,7 @@ export function emptyForm(now: EpochMs): PainFormState {
     triggers: [],
     mindState: null,
     note: '',
+    regionStrength: {},
   };
 }
 
@@ -68,7 +71,7 @@ export function toInput(f: PainFormState): PainEntryInput {
   return {
     occurredAt: f.occurredAt,
     strength: f.strength,
-    regions: f.regions.map((region) => ({ region, strength: null })),
+    regions: f.regions.map((region) => ({ region, strength: f.regionStrength[region] ?? null })),
     types: f.types,
     triggers: f.triggers,
     durationKind: f.durationKind,
@@ -90,7 +93,31 @@ export function fromEntry(e: PainEntry, now: EpochMs): PainFormState {
     triggers: [...e.triggers],
     mindState: e.mindState,
     note: '',
+    regionStrength: regionStrengthMap(e),
   };
+}
+
+function regionStrengthMap(e: PainEntry): Partial<Record<BodyRegion, number>> {
+  const out: Partial<Record<BodyRegion, number>> = {};
+  for (const r of e.regions) if (r.strength !== null) out[r.region] = r.strength;
+  return out;
+}
+
+/** Editing an entry: keeps its time and note too. */
+export function fromEntryForEdit(e: PainEntry): PainFormState {
+  return { ...fromEntry(e, e.occurredAt), note: e.note ?? '' };
+}
+
+/** Sets or clears (null) one place's own strength. */
+export function withRegionStrength(
+  f: PainFormState,
+  region: BodyRegion,
+  value: number | null,
+): PainFormState {
+  const next = { ...f.regionStrength };
+  if (value === null) delete next[region];
+  else next[region] = value;
+  return { ...f, regionStrength: next };
 }
 
 export function toggleIn<T>(list: readonly T[], item: T, on: boolean): T[] {

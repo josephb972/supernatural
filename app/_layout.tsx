@@ -78,6 +78,8 @@ export default function RootLayout() {
                 <Stack screenOptions={{ headerShown: false }}>
                   <Stack.Screen name="log" options={sheet} />
                   <Stack.Screen name="calendar" options={sheet} />
+                  <Stack.Screen name="pain-history" options={{ presentation: 'modal' }} />
+                  <Stack.Screen name="pain-entry" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="evidence" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="summary" options={{ presentation: 'modal' }} />
                   <Stack.Screen name="reminders" options={{ presentation: 'modal' }} />

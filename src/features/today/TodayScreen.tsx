@@ -23,13 +23,21 @@ type Props = {
   onOpenSettings?: () => void;
   /** Opens the pain log. `simple` is the region-and-strength version used in flare mode. */
   onLogPain: (simple: boolean) => void;
+  /** Opens the pain diary. */
+  onOpenDiary?: () => void;
 };
 
 /**
  * The Today tab. Normally the check-in; in Flare mode just three huge buttons and help.
  * The switch sits at the bottom, where a thumb reaches.
  */
-export function TodayScreen({ onCheckedIn, onOpenReminders, onOpenSettings, onLogPain }: Props) {
+export function TodayScreen({
+  onCheckedIn,
+  onOpenReminders,
+  onOpenSettings,
+  onLogPain,
+  onOpenDiary,
+}: Props) {
   const repos = useRepositories();
   const port = useNotifications();
   const now = useNow();
@@ -113,6 +121,7 @@ export function TodayScreen({ onCheckedIn, onOpenReminders, onOpenSettings, onLo
         </View>
         {!flare && (
           <View style={styles.row}>
+            {onOpenDiary && <Button title="Pain diary" variant="quiet" onPress={onOpenDiary} />}
             <Button title="Reminders" variant="quiet" onPress={onOpenReminders} />
             {onOpenSettings && (
               <Button title="Settings and privacy" variant="quiet" onPress={onOpenSettings} />

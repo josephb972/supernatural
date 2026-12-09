@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { DayString } from '@/db/models';
 import { addDays } from '@/lib/dates';
@@ -19,9 +19,11 @@ type Loaded = { points: Point[]; insights: Insight[]; hasData: boolean };
 type Props = {
   /** Opens the entries behind an insight. */
   onOpenEvidence: (insight: Pick<Insight, 'title' | 'days'>) => void;
+  /** Opens the pain diary (entries list, or the by-place trends). */
+  onOpenDiary?: (view: 'diary' | 'areas') => void;
 };
 
-export function PatternsScreen({ onOpenEvidence }: Props) {
+export function PatternsScreen({ onOpenEvidence, onOpenDiary }: Props) {
   const repos = useRepositories();
   const today = useToday();
   const [range, setRange] = useState<Range>('7d');
@@ -68,6 +70,13 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
         {t.title}
       </Text>
       <Text tone="muted">{t.subtitle}</Text>
+
+      {onOpenDiary && (
+        <View style={styles.diaryRow}>
+          <Button title={t.diary} variant="secondary" onPress={() => onOpenDiary('diary')} />
+          <Button title={t.byPlace} variant="secondary" onPress={() => onOpenDiary('areas')} />
+        </View>
+      )}
 
       <SegmentedControl<Range>
         accessibilityLabel={t.rangeLabel}
@@ -149,5 +158,6 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  diaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   content: { padding: space.xxl, gap: space.lg },
 });

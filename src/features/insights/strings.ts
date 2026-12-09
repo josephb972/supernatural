@@ -24,6 +24,8 @@ export const insightStrings = {
   retry: 'Try again',
   summaryNote:
     'These are observations from your own entries, not medical advice. Talk to your doctors about anything that worries you.',
+  diary: 'Pain diary',
+  byPlace: 'Pain by place',
   evidenceTitle: 'The entries behind this',
   evidenceNone: 'No entries found for these days.',
   checkInLine: (e: number, b: number, m: number, sleep: number | null) =>

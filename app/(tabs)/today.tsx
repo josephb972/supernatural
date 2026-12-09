@@ -7,6 +7,7 @@ export default function TodayRoute() {
   return (
     <TodayScreen
       onCheckedIn={() => router.push('/plan')}
+      onOpenDiary={() => router.push('/pain-history')}
       onOpenReminders={() => router.push('/reminders')}
       onOpenSettings={() => router.push('/settings')}
       onLogPain={(simple) => router.push(simple ? '/log?simple=1' : '/log')}
