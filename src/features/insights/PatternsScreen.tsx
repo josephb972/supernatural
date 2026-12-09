@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
-import type { DayString, PainEntry } from '@/db/models';
+import type { DayString, PainEntry, PainEpisode } from '@/db/models';
 import { addDays } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
 import { Button, Card, colors, SegmentedControl, space, Text } from '@/ui';
 
 import { MoodStrip } from './MoodStrip';
 import { PainByPlace } from './PainByPlace';
+import { earliestStart } from './painEpisodes';
 import { PainEnergyChart } from './PainEnergyChart';
 import { computeInsights, type Insight } from './rules';
 import { buildSeries, RANGE_DAYS, RANGE_LABEL, type Point, type Range } from './series';
@@ -15,7 +16,14 @@ import { insightStrings as t } from './strings';
 
 const RANGES = (['7d', '30d', '90d'] as const).map((r) => ({ value: r, label: RANGE_LABEL[r] }));
 
-type Loaded = { points: Point[]; insights: Insight[]; hasData: boolean; pain: PainEntry[] };
+type Loaded = {
+  points: Point[];
+  insights: Insight[];
+  hasData: boolean;
+  pain: PainEntry[];
+  episodes: PainEpisode[];
+  placePain: PainEntry[];
+};
 
 type Props = {
   /** Opens the entries behind an insight. */
@@ -34,16 +42,21 @@ export function PatternsScreen({ onOpenEvidence, refreshToken = 0 }: Props) {
   const load = useCallback(
     async (r: Range) => {
       const from: DayString = addDays(today, -(RANGE_DAYS[r] - 1));
-      const [aggregates, pain, plans] = await Promise.all([
+      const [aggregates, pain, plans, episodes] = await Promise.all([
         repos.stats.dailyAggregates(from, today),
         repos.painEntries.listBetween(from, today),
         repos.dayPlans.range(from, today),
+        repos.painEpisodes.listOverlapping(from, today),
       ]);
+      // Episodes that began before the range still need their daily strengths.
+      const placePain = await repos.painEntries.listBetween(earliestStart(episodes, from), today);
       return {
         points: buildSeries(aggregates, today, r),
         insights: computeInsights({ aggregates, pain, plans }),
         hasData: aggregates.length > 0,
         pain,
+        episodes,
+        placePain,
       } satisfies Loaded;
     },
     [repos, today],
@@ -118,7 +131,7 @@ export function PatternsScreen({ onOpenEvidence, refreshToken = 0 }: Props) {
         </>
       )}
 
-      {data && <PainByPlace entries={data.pain} />}
+      {data && <PainByPlace episodes={data.episodes} entries={data.placePain} today={today} />}
 
       {data && (
         <>

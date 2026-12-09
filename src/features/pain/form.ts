@@ -1,12 +1,4 @@
-import type {
-  BodyRegion,
-  DurationKind,
-  EpochMs,
-  PainEntry,
-  PainTrigger,
-  PainType,
-  Scale5,
-} from '@/db/models';
+import type { BodyRegion, EpochMs, PainEntry, PainTrigger, PainType, Scale5 } from '@/db/models';
 import type { PainEntryInput } from '@/db';
 import { formatClock } from '@/lib/dates';
 import { painLabel } from '@/ui/PainStrength';
@@ -20,8 +12,8 @@ export interface PainFormState {
   /** null until she sets it, so we never record a strength she did not give. */
   strength: number | null;
   types: PainType[];
-  durationKind: DurationKind | null;
-  ongoing: boolean;
+  /** "This pain has gone": ends the pain on this day. Off means it is still going. */
+  ended: boolean;
   triggers: PainTrigger[];
   mindState: Scale5 | null;
   note: string;
@@ -33,8 +25,7 @@ export function emptyForm(now: EpochMs): PainFormState {
     regions: [],
     strength: null,
     types: [],
-    durationKind: null,
-    ongoing: false,
+    ended: false,
     triggers: [],
     mindState: null,
     note: '',
@@ -71,8 +62,8 @@ export function toInput(f: PainFormState): PainEntryInput {
     regions: f.regions.map((region) => ({ region, strength: null })),
     types: f.types,
     triggers: f.triggers,
-    durationKind: f.durationKind,
-    ongoing: f.ongoing,
+    ongoing: !f.ended,
+    ended: f.ended,
     mindState: f.mindState,
     note: note === '' ? null : note,
   };
@@ -85,8 +76,7 @@ export function fromEntry(e: PainEntry, now: EpochMs): PainFormState {
     regions: e.regions.map((r) => r.region),
     strength: e.strength,
     types: [...e.types],
-    durationKind: e.durationKind,
-    ongoing: e.ongoing,
+    ended: false,
     triggers: [...e.triggers],
     mindState: e.mindState,
     note: '',

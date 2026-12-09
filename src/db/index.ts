@@ -5,6 +5,7 @@ import { checkInRepo } from './repos/checkIn';
 import { dayPlanRepo } from './repos/dayPlan';
 import { medicationLogRepo } from './repos/medicationLog';
 import { painEntryRepo } from './repos/painEntry';
+import { painEpisodeRepo } from './repos/painEpisode';
 import {
   allergyRepo,
   clinicianRepo,
@@ -29,6 +30,7 @@ export function createRepositories(db: Db, services: Services) {
     profile: profileRepo(db, services),
     checkIns: checkInRepo(db, services),
     painEntries: painEntryRepo(db, services),
+    painEpisodes: painEpisodeRepo(db, services),
     dayPlans: dayPlanRepo(db, services),
     planItems: planItemRepo(db, services),
     medicationLog: medicationLogRepo(db, services),

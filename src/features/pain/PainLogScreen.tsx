@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import {
   BODY_REGIONS,
-  DURATION_KINDS,
   PAIN_TRIGGERS,
   PAIN_TYPES,
   type BodyRegion,
@@ -249,26 +248,18 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
         )}
       </Section>
 
-      {/* Duration */}
+      {/* Is it still there? */}
       {!simple && (
         <Section title={t.duration.heading}>
-          <View style={styles.wrap}>
-            {DURATION_KINDS.map((k) => (
-              <Chip
-                key={k}
-                label={t.durations[k]}
-                selected={form.durationKind === k}
-                onToggle={(on) => patch({ durationKind: on ? k : null })}
-              />
-            ))}
-          </View>
+          <Text tone="muted">{t.duration.hint}</Text>
           <View style={styles.switchRow}>
-            <Text style={styles.grow}>{t.duration.ongoing}</Text>
+            <Text style={styles.grow}>{t.duration.gone}</Text>
             <Switch
               accessibilityRole="switch"
-              accessibilityLabel={t.duration.ongoing}
-              value={form.ongoing}
-              onValueChange={(v) => patch({ ongoing: v })}
+              accessibilityLabel={t.duration.gone}
+              accessibilityHint={t.duration.goneHint}
+              value={form.ended}
+              onValueChange={(v) => patch({ ended: v })}
               trackColor={{ false: colors.controlBorder, true: colors.teal }}
               thumbColor={colors.surface}
             />

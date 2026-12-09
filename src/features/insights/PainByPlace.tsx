@@ -1,91 +1,108 @@
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import type { PainEntry } from '@/db/models';
+import type { DayString, PainEntry, PainEpisode } from '@/db/models';
 import { painStrings } from '@/features/pain/strings';
-import { formatClock, formatDayLong, localDay } from '@/lib/dates';
+import { daysBetween, formatDayLong } from '@/lib/dates';
 import { Button, Card, colors, painLabel, radius, space, Text } from '@/ui';
 
-import { groupPainByRegion, type RegionEvent } from './painByRegion';
+import { summarizePlaces, type EpisodeSummary } from './painEpisodes';
 import { insightStrings as t } from './strings';
 
 const BAR_HEIGHT = 12;
 const SEVERE_FROM = 7;
+const s = t.byPlace;
 
-const when = (ms: number) => `${formatDayLong(localDay(ms))}, ${formatClock(ms)}`;
-const duration = (e: RegionEvent) =>
-  e.ongoing
-    ? painStrings.duration.ongoing
-    : e.durationKind
-      ? painStrings.durations[e.durationKind]
-      : t.byPlace.lastedNone;
+const range = (e: EpisodeSummary) =>
+  s.episodeLine(
+    formatDayLong(e.startedDay),
+    e.endedDay ? formatDayLong(e.endedDay) : null,
+    s.daysOf(e.days),
+    e.peak,
+  );
 
-/** Every logged pain grouped by body place, with how strong and how long, in words and bars. */
-export function PainByPlace({ entries }: { entries: readonly PainEntry[] }) {
-  const groups = useMemo(() => groupPainByRegion(entries), [entries]);
+/** Pain grouped by place, counted in days from first log until "it has gone". */
+export function PainByPlace({
+  episodes,
+  entries,
+  today,
+}: {
+  episodes: readonly PainEpisode[];
+  entries: readonly PainEntry[];
+  today: DayString;
+}) {
+  const places = useMemo(
+    () => summarizePlaces(episodes, entries, today),
+    [episodes, entries, today],
+  );
   const [open, setOpen] = useState<string | null>(null);
 
   return (
     <>
       <Text accessibilityRole="header" size="large" bold>
-        {t.byPlace.heading}
+        {s.heading}
       </Text>
-      <Text tone="muted">{t.byPlace.intro}</Text>
-      {groups.length === 0 && <Text tone="muted">{t.byPlace.none}</Text>}
-      {groups.map((g) => {
-        const place = painStrings.regions[g.region];
-        const isOpen = open === g.region;
-        const severe = g.average >= SEVERE_FROM;
+      <Text tone="muted">{s.intro}</Text>
+      {places.length === 0 && <Text tone="muted">{s.none}</Text>}
+      {places.map((p) => {
+        const place = painStrings.regions[p.region];
+        const isOpen = open === p.region;
         return (
-          <Card key={g.region}>
+          <Card key={p.region}>
             <View style={styles.between}>
               <Text accessibilityRole="header" bold>
                 {place}
               </Text>
-              <Text bold>{t.byPlace.times(g.count)}</Text>
+              <Text bold>{s.episodes(p.episodes.length)}</Text>
             </View>
-            <View
-              accessible
-              accessibilityRole="progressbar"
-              accessibilityLabel={t.byPlace.barLabel(place, g.average)}
-              accessibilityValue={{ min: 0, max: 10, now: g.average }}
-              style={styles.track}
-            >
-              <View
-                style={[
-                  styles.fill,
-                  severe && styles.fillSevere,
-                  { width: `${Math.min(100, g.average * 10)}%` },
-                ]}
-              />
-              <View style={[styles.worst, { left: `${Math.min(100, g.max * 10)}%` }]} />
-            </View>
-            <Text>{t.byPlace.intensity(g.average, g.max, painLabel(g.max))}</Text>
-            <Text>
-              {t.byPlace.lasted(
-                g.typicalDuration ? painStrings.durations[g.typicalDuration] : t.byPlace.lastedNone,
-              )}
-            </Text>
-            {g.ongoingCount > 0 && <Text tone="muted">{t.byPlace.ongoing(g.ongoingCount)}</Text>}
-            <Text size="small" tone="muted">
-              {t.byPlace.latest(when(g.lastAt))}
-            </Text>
+            {p.open && <Text bold>{s.nowOpen(p.open.days)}</Text>}
+            <Text>{s.longest(s.daysOf(p.longestDays))}</Text>
+            <Text>{p.usualDays === null ? s.usualNone : s.usual(s.daysOf(p.usualDays))}</Text>
+            <Text>{s.peak(p.peak, painLabel(p.peak))}</Text>
             <Button
               variant="quiet"
-              title={isOpen ? t.byPlace.hide : t.byPlace.show}
-              accessibilityLabel={isOpen ? t.byPlace.hideLabel(place) : t.byPlace.showLabel(place)}
-              onPress={() => setOpen(isOpen ? null : g.region)}
+              title={isOpen ? s.hide : s.show}
+              accessibilityLabel={isOpen ? s.hideLabel(place) : s.showLabel(place)}
+              onPress={() => setOpen(isOpen ? null : p.region)}
             />
             {isOpen &&
-              g.events.map((e, i) => (
-                <Text key={`${e.id}-${i}`} size="small">
-                  {t.byPlace.entryLine(
-                    when(e.occurredAt),
-                    e.strength,
-                    painLabel(e.strength),
-                    duration(e),
-                  )}
-                </Text>
+              p.episodes.map((e) => (
+                <View key={e.id} style={styles.episode}>
+                  <Text bold size="small">
+                    {range(e)}
+                  </Text>
+                  {e.daily.length === 0 && <Text size="small">{s.noStrength}</Text>}
+                  {e.daily.map((d) => (
+                    <View key={d.day} style={styles.dayRow}>
+                      <Text size="small" style={styles.dayText}>
+                        {s.dayLine(
+                          daysBetween(e.startedDay, d.day) + 1,
+                          d.strength,
+                          painLabel(d.strength),
+                        )}
+                      </Text>
+                      <View
+                        accessible
+                        accessibilityRole="progressbar"
+                        accessibilityLabel={s.dayLine(
+                          daysBetween(e.startedDay, d.day) + 1,
+                          d.strength,
+                          painLabel(d.strength),
+                        )}
+                        accessibilityValue={{ min: 0, max: 10, now: d.strength }}
+                        style={styles.track}
+                      >
+                        <View
+                          style={[
+                            styles.fill,
+                            d.strength >= SEVERE_FROM && styles.fillSevere,
+                            { width: `${Math.min(100, d.strength * 10)}%` },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                  ))}
+                </View>
               ))}
           </Card>
         );
@@ -96,6 +113,9 @@ export function PainByPlace({ entries }: { entries: readonly PainEntry[] }) {
 
 const styles = StyleSheet.create({
   between: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  episode: { gap: space.xs, paddingTop: space.sm },
+  dayRow: { gap: space.xs },
+  dayText: { flexShrink: 1 },
   track: {
     height: BAR_HEIGHT,
     borderRadius: radius.pill,
@@ -106,5 +126,4 @@ const styles = StyleSheet.create({
   },
   fill: { height: '100%', backgroundColor: colors.teal },
   fillSevere: { backgroundColor: colors.severe },
-  worst: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: colors.ink },
 });

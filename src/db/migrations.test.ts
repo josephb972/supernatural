@@ -93,4 +93,31 @@ describe('migrations', () => {
     const db = createMemoryDb();
     expect(await migrate(db, [])).toBe(0);
   });
+
+  it('migration 4 turns existing pain entries into episodes, open when still happening', async () => {
+    const db = createMemoryDb();
+    await migrate(db, MIGRATIONS.slice(0, 3));
+    const entry = (id: string, day: string, ongoing: number) =>
+      db.run(
+        `INSERT INTO pain_entry (id, occurred_at, day, strength, ongoing, created_at, updated_at)
+         VALUES (?, 1, ?, 5, ?, 1, 1)`,
+        [id, day, ongoing],
+      );
+    await entry('a', '2026-12-01', 0);
+    await entry('b', '2026-12-02', 1);
+    for (const id of ['a', 'b']) {
+      await db.run("INSERT INTO pain_entry_region (entry_id, region) VALUES (?, 'neck')", [id]);
+    }
+    await migrate(db);
+    const eps = await db.all<{ started_day: string; ended_day: string | null }>(
+      'SELECT started_day, ended_day FROM pain_episode ORDER BY started_day',
+    );
+    expect(eps).toEqual([
+      { started_day: '2026-12-01', ended_day: '2026-12-01' },
+      { started_day: '2026-12-02', ended_day: null },
+    ]);
+    expect(await db.all('SELECT entry_id FROM pain_entry_region WHERE episode_id IS NULL')).toEqual(
+      [],
+    );
+  });
 });

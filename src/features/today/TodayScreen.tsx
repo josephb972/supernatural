@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { CheckInScreen } from '@/features/checkin';
+import { DailyPainCheck } from '@/features/pain/DailyPainCheck';
 import { FlareHome } from '@/features/flare/FlareHome';
 import { shouldOfferFlare } from '@/features/flare/rules';
 import { setFlareMode } from '@/features/flare/mode';
@@ -91,7 +92,10 @@ export function TodayScreen({
               />
             </Card>
           )}
-          <CheckInScreen onDone={onCheckedIn} />
+          <CheckInScreen
+            onDone={onCheckedIn}
+            header={<DailyPainCheck refreshToken={refreshToken} />}
+          />
         </>
       )}
       {!flare && (

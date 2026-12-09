@@ -33,21 +33,25 @@ export const insightStrings = {
   back: 'Back',
   byPlace: {
     heading: 'Pain by place',
-    intro: 'Every pain you logged in this time range, grouped by where it was.',
-    none: 'No pain logged in this time range.',
-    times: (n: number) => (n === 1 ? 'Logged once' : `Logged ${n} times`),
-    intensity: (avg: number, max: number, label: string) =>
-      `Usually ${avg} of 10, at worst ${max} (${label})`,
-    lasted: (what: string) => `Usually lasted: ${what}`,
-    lastedNone: 'Duration not recorded',
-    ongoing: (n: number) => (n === 1 ? 'Still happening once' : `Still happening ${n} times`),
-    latest: (when: string) => `Latest: ${when}`,
+    intro:
+      'Each pain is counted in days, from the day you first logged it until you said it had gone.',
+    none: 'No pain in this time range.',
+    episodes: (n: number) => (n === 1 ? '1 time' : `${n} times`),
+    daysOf: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+    nowOpen: (day: number) => `Now: day ${day}, still there`,
+    longest: (days: string) => `Longest: ${days}`,
+    usual: (days: string) => `Usually lasts: ${days}`,
+    usualNone: 'Usual length: none finished yet',
+    peak: (n: number, label: string) => `Strongest: ${n} of 10 (${label})`,
     show: 'Show each time',
     hide: 'Hide',
-    showLabel: (place: string) => `Show each time pain was logged in ${place}`,
-    hideLabel: (place: string) => `Hide the entries for ${place}`,
-    entryLine: (when: string, strength: number, label: string, dur: string) =>
-      `${when}: ${strength} of 10 (${label}), ${dur}`,
-    barLabel: (place: string, avg: number) => `${place}, average ${avg} of 10`,
+    showLabel: (place: string) => `Show each time for ${place}`,
+    hideLabel: (place: string) => `Hide the list for ${place}`,
+    episodeLine: (from: string, to: string | null, days: string, peak: number) =>
+      `${from} to ${to ?? 'now (still there)'}: ${days}, strongest ${peak} of 10`,
+    dayLine: (n: number, strength: number, label: string) =>
+      `Day ${n}: ${strength} of 10 (${label})`,
+    noStrength: 'No strength logged',
+    barLabel: (place: string, peak: number) => `${place}, strongest ${peak} of 10`,
   },
 } as const;

@@ -26,6 +26,13 @@ export function addDays(day: DayString, delta: number): DayString {
   return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
+/** Days from `a` to `b` (negative if b is earlier). */
+export function daysBetween(a: DayString, b: DayString): number {
+  const [ay, am, ad] = a.split('-').map(Number) as [number, number, number];
+  const [by, bm, bd] = b.split('-').map(Number) as [number, number, number];
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
+}
+
 /** Inclusive range covering the last `n` days ending on `today`. */
 export function lastDaysRange(today: DayString, n: number): { from: DayString; to: DayString } {
   return { from: addDays(today, -(n - 1)), to: today };

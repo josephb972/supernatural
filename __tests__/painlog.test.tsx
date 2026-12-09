@@ -40,7 +40,7 @@ describe('PainLogScreen', () => {
       types: [],
       triggers: [],
       durationKind: null,
-      ongoing: false,
+      ongoing: true,
       mindState: null,
       note: null,
     });
@@ -115,12 +115,6 @@ describe('PainLogScreen', () => {
     }
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Burning' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Aching' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'A few hours' }));
-    await fireEvent(
-      screen.getByRole('switch', { name: 'Still happening now' }),
-      'valueChange',
-      true,
-    );
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Stress' }));
     await fireEvent.press(screen.getByLabelText(/^Mind 2 of 5/));
     await fireEvent.changeText(screen.getByLabelText('Note'), '  Started after typing. ');
@@ -130,7 +124,6 @@ describe('PainLogScreen', () => {
       strength: 4,
       regions: [{ region: 'hand_left', strength: null }],
       types: ['aching', 'burning'],
-      durationKind: 'few_hours',
       ongoing: true,
       triggers: ['stress'],
       mindState: 2,
@@ -138,20 +131,21 @@ describe('PainLogScreen', () => {
     });
   });
 
-  it('duration chips are exclusive and can be cleared', async () => {
-    await setup();
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'All day' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Just now' }));
-    expect(screen.getByRole('checkbox', { name: 'All day' }).props.accessibilityState.checked).toBe(
-      false,
+  it('"This pain has gone" ends the pain on that day and counts it in days', async () => {
+    const { repos, onClose } = await setup();
+    await fireEvent.press(mapSpot('head'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Increase pain strength' }));
+    await fireEvent(
+      screen.getByRole('switch', { name: 'This pain has gone' }),
+      'valueChange',
+      true,
     );
-    expect(
-      screen.getByRole('checkbox', { name: 'Just now' }).props.accessibilityState.checked,
-    ).toBe(true);
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Just now' }));
-    expect(
-      screen.getByRole('checkbox', { name: 'Just now' }).props.accessibilityState.checked,
-    ).toBe(false);
+    await fireEvent.press(screen.getByRole('button', { name: 'Save entry' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(await repos.painEpisodes.listOpen()).toEqual([]);
+    expect(await repos.painEpisodes.listOverlapping('2026-12-06', '2026-12-06')).toMatchObject([
+      { region: 'head', startedDay: '2026-12-06', endedDay: '2026-12-06' },
+    ]);
   });
 
   it('lets her change when it happened', async () => {
@@ -296,7 +290,7 @@ describe('PainLogScreen', () => {
         'Where does it hurt?',
         'What does it feel like?',
         'How strong is it?',
-        'How long has it lasted?',
+        'Is it still there?',
         'What might be behind it?',
         'How is your mind right now?',
         'Anything else?',
@@ -312,7 +306,7 @@ describe('PainLogScreen', () => {
     it('labels every control and hides the map from screen readers', async () => {
       await setup();
       expect(screen.getByLabelText('Note')).toBeTruthy();
-      expect(screen.getByRole('switch', { name: 'Still happening now' })).toBeTruthy();
+      expect(screen.getByRole('switch', { name: 'This pain has gone' })).toBeTruthy();
       expect(screen.getByRole('adjustable', { name: 'Pain strength' })).toBeTruthy();
       expect(screen.getByLabelText('Body view')).toBeTruthy();
       expect(screen.getByLabelText('Mind', { exact: true })).toBeTruthy();

@@ -169,11 +169,54 @@ UPDATE plan_item SET demand = 'rest' WHERE kind = 'rest';
 UPDATE plan_item SET demand = 'attention' WHERE kind IN ('event','task');
 `;
 
+/**
+ * Pain episodes: a pain in one place runs from the day it starts until she says it is gone.
+ * Each pain_entry_region row links to its episode. Existing entries become one-day episodes
+ * per place and day (open when the latest entry for that place was marked still happening).
+ */
+export const BACKFILL_EPISODES_SQL = `
+INSERT OR IGNORE INTO pain_episode (id, region, started_day, ended_day, created_at, updated_at)
+SELECT 'ep_' || r.region || '_' || e.day, r.region, e.day, e.day, MIN(e.created_at), MAX(e.updated_at)
+FROM pain_entry_region r JOIN pain_entry e ON e.id = r.entry_id
+WHERE r.episode_id IS NULL
+GROUP BY r.region, e.day;
+
+UPDATE pain_entry_region SET episode_id = (
+  SELECT 'ep_' || pain_entry_region.region || '_' || e.day FROM pain_entry e
+  WHERE e.id = pain_entry_region.entry_id
+) WHERE episode_id IS NULL;
+
+UPDATE pain_episode SET ended_day = NULL WHERE id IN (
+  SELECT 'ep_' || r.region || '_' || e.day
+  FROM pain_entry_region r JOIN pain_entry e ON e.id = r.entry_id
+  WHERE e.ongoing = 1 AND e.day = (
+    SELECT MAX(e2.day) FROM pain_entry e2 JOIN pain_entry_region r2 ON r2.entry_id = e2.id
+    WHERE r2.region = r.region
+  )
+);
+`;
+
+const MIGRATION_0004 = `
+CREATE TABLE pain_episode (
+  id          TEXT PRIMARY KEY,
+  region      TEXT NOT NULL,
+  started_day TEXT NOT NULL,
+  ended_day   TEXT,
+  created_at  INTEGER NOT NULL,
+  updated_at  INTEGER NOT NULL
+);
+CREATE INDEX pain_episode_region ON pain_episode (region);
+CREATE INDEX pain_episode_open ON pain_episode (ended_day);
+ALTER TABLE pain_entry_region ADD COLUMN episode_id TEXT REFERENCES pain_episode (id) ON DELETE SET NULL;
+${BACKFILL_EPISODES_SQL}
+`;
+
 /** Forward-only. Never edit a released migration; add a new one. */
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'initial', sql: MIGRATION_0001 },
   { version: 2, name: 'medication_log', sql: MIGRATION_0002 },
   { version: 3, name: 'plan_item_demand', sql: MIGRATION_0003 },
+  { version: 4, name: 'pain_episodes', sql: MIGRATION_0004 },
 ];
 
 export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1]!.version;

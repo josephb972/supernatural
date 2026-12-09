@@ -26,6 +26,8 @@ export interface PainEntryInput {
   triggers?: PainTrigger[];
   durationKind?: DurationKind | null;
   ongoing?: boolean;
+  /** "It's gone": ends the pain episode of each region on this entry's day. */
+  ended?: boolean;
   mindState?: Scale5 | null;
   note?: string | null;
 }
@@ -96,16 +98,83 @@ export function painEntryRepo(db: Db, s: Services) {
     }));
   }
 
+  /**
+   * The episode this pain belongs to: the open one for that place (starting earlier if the entry
+   * is back-dated), or a new one. "It's gone" ends it on this entry's day.
+   */
+  async function episodeFor(
+    region: string,
+    day: DayString,
+    ended: boolean,
+    keep?: string | null,
+  ): Promise<string> {
+    const t = s.now();
+    if (keep) {
+      if (ended) {
+        await db.run(
+          'UPDATE pain_episode SET ended_day = MAX(started_day, ?), updated_at = ? WHERE id = ?',
+          [day, t, keep],
+        );
+      }
+      return keep;
+    }
+    const open = await db.get<{ id: string; started_day: string }>(
+      'SELECT id, started_day FROM pain_episode WHERE region = ? AND ended_day IS NULL ORDER BY started_day LIMIT 1',
+      [region],
+    );
+    let id: string;
+    if (open) {
+      id = open.id;
+      if (day < open.started_day) {
+        await db.run('UPDATE pain_episode SET started_day = ?, updated_at = ? WHERE id = ?', [
+          day,
+          t,
+          id,
+        ]);
+      }
+    } else {
+      id = s.newId();
+      await db.run(
+        'INSERT INTO pain_episode (id, region, started_day, ended_day, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?)',
+        [id, region, day, t, t],
+      );
+    }
+    if (ended) {
+      await db.run(
+        'UPDATE pain_episode SET ended_day = MAX(started_day, ?), updated_at = ? WHERE id = ?',
+        [day, t, id],
+      );
+    }
+    return id;
+  }
+
+  /** Episodes left with no entries (an entry was deleted or moved away) are removed. */
+  async function dropEmptyEpisodes(): Promise<void> {
+    await db.run(
+      'DELETE FROM pain_episode WHERE id NOT IN (SELECT episode_id FROM pain_entry_region WHERE episode_id IS NOT NULL)',
+    );
+  }
+
   async function writeChildren(id: string, i: PainEntryInput): Promise<void> {
+    // Editing keeps each place in the episode it already belonged to.
+    const before = new Map(
+      (
+        await db.all<{ region: string; episode_id: string | null }>(
+          'SELECT region, episode_id FROM pain_entry_region WHERE entry_id = ?',
+          [id],
+        )
+      ).map((x) => [x.region, x.episode_id]),
+    );
     await db.run('DELETE FROM pain_entry_region WHERE entry_id = ?', [id]);
     await db.run('DELETE FROM pain_entry_type WHERE entry_id = ?', [id]);
     await db.run('DELETE FROM pain_entry_trigger WHERE entry_id = ?', [id]);
+    const day = localDay(i.occurredAt);
     for (const r of i.regions) {
-      await db.run('INSERT INTO pain_entry_region (entry_id, region, strength) VALUES (?, ?, ?)', [
-        id,
-        r.region,
-        r.strength,
-      ]);
+      const episodeId = await episodeFor(r.region, day, i.ended ?? false, before.get(r.region));
+      await db.run(
+        'INSERT INTO pain_entry_region (entry_id, region, strength, episode_id) VALUES (?, ?, ?, ?)',
+        [id, r.region, r.strength, episodeId],
+      );
     }
     for (const t of uniq(i.types)) {
       await db.run('INSERT INTO pain_entry_type (entry_id, type) VALUES (?, ?)', [id, t]);
@@ -120,7 +189,7 @@ export function painEntryRepo(db: Db, s: Services) {
     localDay(i.occurredAt),
     i.strength,
     i.durationKind ?? null,
-    b2i(i.ongoing ?? false),
+    b2i(i.ended ? false : (i.ongoing ?? true)),
     i.mindState ?? null,
     i.note ?? null,
   ];
@@ -153,12 +222,16 @@ export function painEntryRepo(db: Db, s: Services) {
           [...params(input), s.now(), id],
         );
         await writeChildren(id, input);
+        await dropEmptyEpisodes();
       });
       return (await repo.get(id))!;
     },
 
     async delete(id: string): Promise<void> {
-      await db.run('DELETE FROM pain_entry WHERE id = ?', [id]);
+      await db.transaction(async () => {
+        await db.run('DELETE FROM pain_entry WHERE id = ?', [id]);
+        await dropEmptyEpisodes();
+      });
     },
 
     async get(id: string): Promise<PainEntry | null> {
