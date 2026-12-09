@@ -13,7 +13,7 @@ const baseConfig = {
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   scheme: 'lumen',
-  userInterfaceStyle: 'light',
+  userInterfaceStyle: 'automatic',
   android: {
     adaptiveIcon: {
       backgroundColor: '#1F5F63',
@@ -21,7 +21,7 @@ const baseConfig = {
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
     },
-    predictiveBackGestureEnabled: false,
+    predictiveBackGestureEnabled: true,
     allowBackup: false,
     blockedPermissions: [
       'android.permission.READ_EXTERNAL_STORAGE',

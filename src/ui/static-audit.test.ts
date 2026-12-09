@@ -30,6 +30,28 @@ describe('design rules', () => {
     expect(bad).toEqual([]);
   });
 
+  it('reads colours from the theme, never the fixed light palette, outside the design system', () => {
+    // Printed output (the PDF summary), the device calendar colour and the pre-theme placeholder
+    // are the only places the fixed palette is right.
+    const allowed = [
+      'src/features/passport/summaryHtml.ts',
+      'src/lib/calendar/expo.ts',
+      'src/lib/placeholder-screen.tsx',
+    ];
+    const bad = source
+      .filter((f) => !rel(f).startsWith('src/ui/') && !allowed.includes(rel(f)))
+      .filter((f) => !/\.test\.tsx?$/.test(f))
+      .filter((f) => {
+        const text = readFileSync(f, 'utf8');
+        return (
+          /import\s*\{[^}]*\bcolors\b[^}]*\}\s*from\s*'@\/ui(\/tokens)?'/.test(text) ||
+          /import\s*\{[^}]*\bcolors\b[^}]*\}\s*from\s*'\.\.?\/ui\/tokens'/.test(text)
+        );
+      })
+      .map(rel);
+    expect(bad).toEqual([]);
+  });
+
   it('has no magic touch-target sizes: heights of 40 to 47 are always a mistake', () => {
     const bad = source
       .filter((f) =>

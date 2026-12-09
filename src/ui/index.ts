@@ -30,5 +30,6 @@ export { Skeleton, SkeletonList } from './Skeleton';
 export { StatTile } from './StatTile';
 export { ProgressRing } from './ProgressRing';
 export { useReducedMotion } from './motion';
+export { saved as hapticSaved, setHapticsEnabled, tick as hapticTick } from './haptics';
 export { ActionChip } from './ActionChip';
 export { Screen } from './Screen';

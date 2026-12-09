@@ -2,7 +2,22 @@ import { useState } from 'react';
 import { useCalendar } from '@/lib/calendar/context';
 import { useFiles } from '@/lib/platform/context';
 import { useNow, useRepositories } from '@/lib/repositories';
-import { Button, Card, ListItem, Screen, SectionHeader, Text, TopAppBar } from '@/ui';
+import { StyleSheet, Switch, View } from 'react-native';
+
+import {
+  Button,
+  Card,
+  ListItem,
+  MIN_TOUCH,
+  Screen,
+  space,
+  SectionHeader,
+  SegmentedControl,
+  Text,
+  TopAppBar,
+  useTheme,
+  type ThemeMode,
+} from '@/ui';
 
 import { useNotifications } from '../reminders/context';
 import {
@@ -12,6 +27,7 @@ import {
   previewImport,
   type ImportPreview,
 } from './dataTransfer';
+import { useAppearance } from './appearance';
 import { settingsStrings as t } from './strings';
 
 type Props = {
@@ -39,6 +55,8 @@ export function SettingsScreen({
   const files = useFiles();
   const notifications = useNotifications();
   const calendar = useCalendar();
+  const appearance = useAppearance();
+  const { colors } = useTheme();
   const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -115,6 +133,38 @@ export function SettingsScreen({
 
   return (
     <Screen header={<TopAppBar title={t.title} onBack={onClose} />}>
+      {appearance && (
+        <>
+          <SectionHeader title={t.appearance.heading} icon="themeAuto" />
+          <Card>
+            <SegmentedControl<ThemeMode>
+              accessibilityLabel={t.appearance.themeLabel}
+              value={appearance.mode}
+              onChange={appearance.setMode}
+              options={[
+                { value: 'system', label: t.appearance.system },
+                { value: 'light', label: t.appearance.light },
+                { value: 'evening', label: t.appearance.evening },
+              ]}
+            />
+            <Text size="small" tone="muted">
+              {t.appearance.themeNote}
+            </Text>
+            <View style={local.switchRow}>
+              <Text style={local.grow}>{t.appearance.haptics}</Text>
+              <Switch
+                accessibilityRole="switch"
+                accessibilityLabel={t.appearance.haptics}
+                value={appearance.haptics}
+                onValueChange={appearance.setHaptics}
+                trackColor={{ false: colors.controlBorder, true: colors.teal }}
+                thumbColor={colors.surface}
+              />
+            </View>
+          </Card>
+        </>
+      )}
+
       {onOpenReminders && (
         <>
           <SectionHeader title={t.reminders.heading} icon="bell" />
@@ -222,3 +272,8 @@ export function SettingsScreen({
     </Screen>
   );
 }
+
+const local = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: MIN_TOUCH },
+  grow: { flex: 1 },
+});

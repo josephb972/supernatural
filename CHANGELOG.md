@@ -5,6 +5,7 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ## [Unreleased] 1.0.0 (first release, not yet submitted)
 
 ### Added
+- Evening (dark) theme with a Settings choice (Match phone, Light, Evening), gentle vibration on choosing and saving (can be turned off), predictive back, and short screen fades that stop with reduced motion.
 - Passport "In 30 seconds" card with a Call button for the emergency contact; Settings grouped into sections with a Reminders row.
 - Patterns lead with a plain "We noticed..." sentence, then the chart, with a gentler empty state.
 - Pain log with a sticky Save bar and a collapsible "Add details" section.

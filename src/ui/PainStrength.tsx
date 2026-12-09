@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { tick } from './haptics';
 import { Icon } from './icons';
 import { Text } from './Text';
 import { makeStyles, useTheme } from './theme';
@@ -43,7 +44,10 @@ export function PainStrength({ value, onChange }: Props) {
           accessibilityLabel="Decrease pain strength"
           accessibilityState={{ disabled: value <= PAIN_MIN }}
           disabled={value <= PAIN_MIN}
-          onPress={() => onChange(clamp(value - 1))}
+          onPress={() => {
+            tick();
+            onChange(clamp(value - 1));
+          }}
           style={[styles.step, value <= PAIN_MIN && styles.disabled]}
         >
           <Icon name="minus" size={28} color={colors.tealText} />
@@ -72,7 +76,10 @@ export function PainStrength({ value, onChange }: Props) {
           accessibilityLabel="Increase pain strength"
           accessibilityState={{ disabled: value >= PAIN_MAX }}
           disabled={value >= PAIN_MAX}
-          onPress={() => onChange(clamp(value + 1))}
+          onPress={() => {
+            tick();
+            onChange(clamp(value + 1));
+          }}
           style={[styles.step, value >= PAIN_MAX && styles.disabled]}
         >
           <Icon name="plus" size={28} color={colors.tealText} />

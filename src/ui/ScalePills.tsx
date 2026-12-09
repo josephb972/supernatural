@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 
+import { tick } from './haptics';
 import { Icon } from './icons';
 import { Text } from './Text';
 import { makeStyles, useTheme } from './theme';
@@ -34,7 +35,10 @@ export function ScalePills({ labels, value, onChange, accessibilityLabel, tone =
             accessibilityRole="radio"
             accessibilityLabel={`${accessibilityLabel} ${n} of 5, ${label}`}
             accessibilityState={{ checked: on }}
-            onPress={() => onChange(n)}
+            onPress={() => {
+              tick();
+              onChange(n);
+            }}
             style={[styles.pill, on && { backgroundColor: fill, borderColor: fill }]}
           >
             <Text size="large" bold tone={on ? 'onTeal' : 'ink'}>

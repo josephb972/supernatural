@@ -8,6 +8,7 @@ import { formatDayLong } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
 import {
   Button,
+  hapticSaved,
   Card,
   layout,
   makeStyles,
@@ -118,6 +119,7 @@ export function CheckInScreen({ onDone, onClose }: Props) {
         notes: existing?.notes ?? null,
       });
       await clearChoices(repos, today);
+      hapticSaved();
       onDone();
     } catch {
       setMessage(t.saveError);

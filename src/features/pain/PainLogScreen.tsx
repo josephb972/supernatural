@@ -17,6 +17,7 @@ import {
   Chip,
   fontFamily,
   fontSize,
+  hapticSaved,
   Icon,
   layout,
   makeStyles,
@@ -104,6 +105,7 @@ export function PainLogScreen({ onClose, simple = false, detailsOpen = false }: 
     setSaving(true);
     try {
       await painEntries.create(toInput(form));
+      hapticSaved();
       if (mentionsSelfHarm(form.note)) setSavedWithCrisis(true);
       else onClose();
     } catch {

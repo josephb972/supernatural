@@ -23,6 +23,7 @@ import { fakeCalendar } from '@/lib/calendar/testing';
 import { PlatformProvider } from '@/lib/platform/context';
 import { fakeAuth, fakePdf } from '@/lib/platform/testing';
 import { RepositoriesProvider } from '@/lib/repositories';
+import { ThemeProvider, type ThemeMode } from '@/ui';
 import { auditScreen, headings } from '@/ui/auditTree';
 
 const NOW = new Date(2026, 11, 6, 15, 0).getTime();
@@ -126,6 +127,8 @@ async function world() {
   return repos;
 }
 
+let themeMode: ThemeMode = 'light';
+
 async function show(ui: (repos: Awaited<ReturnType<typeof world>>) => ReactNode) {
   const repos = await world();
   await render(
@@ -133,7 +136,9 @@ async function show(ui: (repos: Awaited<ReturnType<typeof world>>) => ReactNode)
       <CalendarProvider port={fakeCalendar('undetermined')}>
         <PlatformProvider auth={fakeAuth()} pdf={fakePdf()}>
           <LockProvider>
-            <NotificationProvider port={fakeNotifications()}>{ui(repos)}</NotificationProvider>
+            <NotificationProvider port={fakeNotifications()}>
+              <ThemeProvider mode={themeMode}>{ui(repos)}</ThemeProvider>
+            </NotificationProvider>
           </LockProvider>
         </PlatformProvider>
       </CalendarProvider>
@@ -224,12 +229,21 @@ const SCREENS: [
   ],
 ];
 
-describe.each(SCREENS)('%s', (_name, ui, ready) => {
-  it('has a name and a 48dp target on every interactive element, and headings', async () => {
-    await show(ui);
-    await ready();
-    expect(auditScreen()).toEqual([]);
-    expect(headings().length).toBeGreaterThan(0);
+describe.each(['light', 'evening'] as const)('%s theme', (mode) => {
+  beforeEach(() => {
+    themeMode = mode;
+  });
+  afterAll(() => {
+    themeMode = 'light';
+  });
+
+  describe.each(SCREENS)('%s', (_name, ui, ready) => {
+    it('has a name and a 48dp target on every interactive element, and headings', async () => {
+      await show(ui);
+      await ready();
+      expect(auditScreen()).toEqual([]);
+      expect(headings().length).toBeGreaterThan(0);
+    });
   });
 });
 

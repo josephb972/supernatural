@@ -1,6 +1,16 @@
 /** Settings and privacy copy. Plain and honest. */
 export const settingsStrings = {
   title: 'Settings and privacy',
+  appearance: {
+    heading: 'Appearance',
+    themeLabel: 'Theme',
+    system: 'Match phone',
+    light: 'Light',
+    evening: 'Evening',
+    themeNote:
+      'Evening is a softer, darker look for low light. Match phone follows your phone setting.',
+    haptics: 'Gentle vibration when you choose or save',
+  },
   reminders: {
     heading: 'Reminders',
     title: 'Gentle reminders',

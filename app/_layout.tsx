@@ -6,7 +6,8 @@ import {
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, type ComponentProps } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 
 import type { Repositories } from '@/db';
@@ -23,9 +24,36 @@ import { expoAuthPort, expoPdfPort } from '@/lib/platform/expo';
 import { CalendarProvider } from '@/lib/calendar/context';
 import { expoCalendarPort } from '@/lib/calendar/expo';
 import { RepositoriesProvider } from '@/lib/repositories';
-import { iconFont } from '@/ui';
+import { AppearanceProvider } from '@/features/settings';
+import { iconFont, useReducedMotion, useTheme } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Status and navigation bar follow the theme, so icons always contrast with the bar behind them. */
+function ThemedBars() {
+  const { scheme, colors } = useTheme();
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
+  }, [colors.background]);
+  return <StatusBar style={scheme === 'evening' ? 'light' : 'dark'} />;
+}
+
+/** Fade-through between screens; none at all when the phone asks for reduced motion. */
+function ThemedStack({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
+  const { colors } = useTheme();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: reduced ? 'none' : 'fade',
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      {children}
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -66,33 +94,35 @@ export default function RootLayout() {
 
   return (
     <RepositoriesProvider repos={repos}>
-      <CalendarProvider port={native ? expoCalendarPort : null}>
-        <PlatformProvider
-          auth={native ? expoAuthPort : null}
-          pdf={native ? expoPdfPort : null}
-          files={native ? expoFilesPort : null}
-        >
-          <LockProvider>
-            <NotificationProvider port={native ? expoNotificationPort : null}>
-              <ReminderRuntime />
-              <PrivacyCover>
-                <StatusBar style="dark" />
-                <Stack screenOptions={{ headerShown: false }}>
-                  <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal' }} />
-                  <Stack.Screen name="log" options={sheet} />
-                  <Stack.Screen name="calendar" options={sheet} />
-                  <Stack.Screen name="evidence" options={{ presentation: 'modal' }} />
-                  <Stack.Screen name="summary" options={{ presentation: 'modal' }} />
-                  <Stack.Screen name="reminders" options={{ presentation: 'modal' }} />
-                  <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
-                  <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
-                  <Stack.Screen name="clinician" options={{ presentation: 'fullScreenModal' }} />
-                </Stack>
-              </PrivacyCover>
-            </NotificationProvider>
-          </LockProvider>
-        </PlatformProvider>
-      </CalendarProvider>
+      <AppearanceProvider>
+        <CalendarProvider port={native ? expoCalendarPort : null}>
+          <PlatformProvider
+            auth={native ? expoAuthPort : null}
+            pdf={native ? expoPdfPort : null}
+            files={native ? expoFilesPort : null}
+          >
+            <LockProvider>
+              <NotificationProvider port={native ? expoNotificationPort : null}>
+                <ReminderRuntime />
+                <PrivacyCover>
+                  <ThemedBars />
+                  <ThemedStack>
+                    <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal' }} />
+                    <Stack.Screen name="log" options={sheet} />
+                    <Stack.Screen name="calendar" options={sheet} />
+                    <Stack.Screen name="evidence" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="summary" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="reminders" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="settings" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
+                    <Stack.Screen name="clinician" options={{ presentation: 'fullScreenModal' }} />
+                  </ThemedStack>
+                </PrivacyCover>
+              </NotificationProvider>
+            </LockProvider>
+          </PlatformProvider>
+        </CalendarProvider>
+      </AppearanceProvider>
     </RepositoriesProvider>
   );
 }

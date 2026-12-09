@@ -32,7 +32,8 @@ describe('app config', () => {
     expect(app.name).toBe('Lumen');
     expect(app.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(app.orientation).toBe('portrait');
-    expect(app.userInterfaceStyle).toBe('light');
+    expect(app.userInterfaceStyle).toBe('automatic');
+    expect(app.android.predictiveBackGestureEnabled).toBe(true);
     expect(app.ios).toMatchObject({ supportsTablet: false });
     expect(typeof app.ios.buildNumber).toBe('string');
     expect(app.android.versionCode).toBeGreaterThanOrEqual(1);
