@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { ActionChip } from './ActionChip';
 import { BottomSheet } from './BottomSheet';
 import { Button } from './Button';
 import { Card } from './Card';
@@ -9,6 +10,7 @@ import { ICON_NAMES } from './icons';
 import { ListItem } from './ListItem';
 import { NavigationBar } from './NavigationBar';
 import { ProgressRing } from './ProgressRing';
+import { Screen } from './Screen';
 import { SectionHeader } from './SectionHeader';
 import { SkeletonList } from './Skeleton';
 import { Snackbar } from './Snackbar';
@@ -81,6 +83,33 @@ describe.each(['light', 'evening'] as const)('new components (%s)', (mode) => {
     await render(wrap(<ListItem title="Static row" />));
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Static row')).toBeTruthy();
+  });
+
+  it('ActionChip is a named button that fires onPress', async () => {
+    const onPress = jest.fn();
+    await render(wrap(<ActionChip label="Pain" icon="effortPhysical" onPress={onPress} />));
+    await fireEvent.press(screen.getByRole('button', { name: 'Pain' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('Screen shows header, content, sticky footer and a floating button', async () => {
+    const onFab = jest.fn();
+    await render(
+      wrap(
+        <Screen
+          header={<TopAppBar title="Plan" />}
+          footer={<Button title="Next" onPress={() => {}} />}
+          fab={{ label: 'Log pain', onPress: onFab }}
+        >
+          <Text>Content</Text>
+        </Screen>,
+      ),
+    );
+    expect(screen.getByRole('header', { name: 'Plan' })).toBeTruthy();
+    expect(screen.getByText('Content')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Log pain' }));
+    expect(onFab).toHaveBeenCalledTimes(1);
   });
 
   it('SectionHeader is a heading', async () => {

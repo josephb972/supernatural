@@ -47,7 +47,7 @@ export function FlareHome({ onLogPain, onLeave }: Props) {
   );
 }
 
-function MedicationPicker({ onBack }: { onBack: () => void }) {
+export function MedicationPicker({ onBack }: { onBack: () => void }) {
   const repos = useRepositories();
   const [meds, setMeds] = useState<Medication[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -107,7 +107,7 @@ function MedicationPicker({ onBack }: { onBack: () => void }) {
 const REST_CHOICES = [10, 20, 30] as const;
 const TICK_MS = 1000;
 
-function RestTimer({ onBack }: { onBack: () => void }) {
+export function RestTimer({ onBack }: { onBack: () => void }) {
   const now = useNow();
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [clock, setClock] = useState(() => now());

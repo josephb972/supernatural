@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
+  ActionChip,
   BottomSheet,
   Button,
   Card,
@@ -25,7 +26,6 @@ import {
   Snackbar,
   space,
   StatTile,
-  TabBar,
   Tag,
   type TagKind,
   Text,
@@ -122,6 +122,12 @@ function GalleryBody({
           <Button title="Outlined" variant="secondary" onPress={noop} />
           <Button title="Text button" variant="quiet" onPress={noop} />
           <Button title="Disabled" variant="secondary" disabled onPress={noop} />
+        </Section>
+        <Section title="ActionChip">
+          <View style={local.wrap}>
+            <ActionChip label="Pain" icon="effortPhysical" onPress={noop} />
+            <ActionChip label="Medication taken" icon="medication" onPress={noop} />
+          </View>
         </Section>
         <Section title="Chip">
           <View style={local.wrap}>
@@ -293,22 +299,6 @@ function GalleryBody({
                 active: tab === i,
                 onPress: () => setTab(i),
               }))}
-            />
-          </View>
-        </Section>
-        <Section title="TabBar (old, removed in Phase B)">
-          <View style={local.tabWrap}>
-            <TabBar
-              items={
-                tabs.map((label, i) => ({
-                  key: label,
-                  label,
-                  icon: icons[i],
-                  active: tab === i,
-                  onPress: () => setTab(i),
-                })) as never
-              }
-              onLog={noop}
             />
           </View>
         </Section>

@@ -147,7 +147,10 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
   );
 }
 
+/** Room under the content so the floating Log pain button never covers the last item. */
+const FAB_CLEARANCE = 112;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
+  content: { padding: space.xxl, paddingBottom: FAB_CLEARANCE, gap: space.lg },
 });

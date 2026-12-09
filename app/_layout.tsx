@@ -78,6 +78,7 @@ export default function RootLayout() {
               <PrivacyCover>
                 <StatusBar style="dark" />
                 <Stack screenOptions={{ headerShown: false }}>
+                  <Stack.Screen name="checkin" options={{ presentation: 'fullScreenModal' }} />
                   <Stack.Screen name="log" options={sheet} />
                   <Stack.Screen name="calendar" options={sheet} />
                   <Stack.Screen name="evidence" options={{ presentation: 'modal' }} />

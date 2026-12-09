@@ -1,0 +1,42 @@
+/** Today (home) copy in one place for review. Kind, short, no guilt, no streaks. */
+export const todayStrings = {
+  hero: {
+    noneTitle: 'How are you today?',
+    noneBody:
+      'A few quick taps. Lumen shapes your day around your answers. Skip anything you like.',
+    checkIn: 'Check in',
+    heading: 'Today looks like',
+    points: (budget: number) => `of ${budget} points`,
+    pointsLabel: (used: number, budget: number) => `${used} of ${budget} points planned`,
+    over: (n: number) => `${n} over, kept on purpose`,
+    change: 'Change how I feel',
+  },
+  next: {
+    heading: 'Next up',
+    nothing: 'Nothing planned yet. Rest is a good plan too.',
+    allDone: 'That is everything for today. Rest well.',
+    done: 'Done',
+    doneLabel: (title: string) => `Mark ${title} as done`,
+    marked: (title: string) => `${title} marked done.`,
+    undo: 'Undo',
+    openPlan: 'See the whole plan',
+    at: (time: string) => `Around ${time}`,
+    anytime: 'Any time today',
+    left: (n: number) => (n === 1 ? '1 step today' : `${n} steps today`),
+  },
+  quick: {
+    heading: 'Quick log',
+    pain: 'Pain',
+    mood: 'Mood',
+    medication: 'Medication taken',
+    rest: 'Rest',
+    medicationSheet: 'Medication taken',
+    restSheet: 'A little rest',
+  },
+  flare: { chipOff: 'Flare mode', chipOn: 'Flare mode is on' },
+  reminders: 'Reminders',
+  settings: 'Settings and privacy',
+  logPain: 'Log pain',
+  loadError: 'We could not load today just now. Nothing is lost.',
+  retry: 'Try again',
+} as const;

@@ -6,6 +6,7 @@ import { auditScreen, headings } from '@/ui/auditTree';
 const SECTIONS = [
   'Type scale',
   'Button',
+  'ActionChip',
   'Chip',
   'SegmentedControl',
   'Card',

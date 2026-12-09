@@ -332,9 +332,12 @@ function ItemRow({ item, order }: { item: PlannedItem; order: number }) {
   );
 }
 
+/** Room under the content so the floating Log pain button never covers the last item. */
+const FAB_CLEARANCE = 112;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
+  content: { padding: space.xxl, paddingBottom: FAB_CLEARANCE, gap: space.lg },
   header: { gap: space.xs },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   track: {

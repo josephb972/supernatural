@@ -59,7 +59,12 @@ async function mountToday(
   }
   if (o.flare) await repos.settings.setBool('flare.active', true);
   const port = o.port === undefined ? fakeNotifications() : o.port;
-  const cbs = { onCheckedIn: jest.fn(), onOpenReminders: jest.fn(), onLogPain: jest.fn() };
+  const cbs = {
+    onCheckIn: jest.fn(),
+    onOpenPlan: jest.fn(),
+    onOpenReminders: jest.fn(),
+    onLogPain: jest.fn(),
+  };
   await render(
     <RepositoriesProvider repos={repos} now={now}>
       <NotificationProvider port={port}>
@@ -72,10 +77,12 @@ async function mountToday(
 }
 
 describe('Today with Flare mode', () => {
-  it('shows the normal check-in, with a Flare switch within thumb reach at the bottom', async () => {
+  it('shows the Today home, with a calm Flare switch near the top', async () => {
     await mountToday();
     expect(await screen.findByRole('header', { name: 'How are you today?' })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Flare mode' }).props.value).toBe(false);
+    expect(
+      screen.getByRole('switch', { name: 'Flare mode' }).props.accessibilityState.checked,
+    ).toBe(false);
     expect(screen.queryByText('Would flare mode help?')).toBeNull();
   });
 
@@ -92,7 +99,7 @@ describe('Today with Flare mode', () => {
     const { repos } = await mountToday({ hard: true });
     expect(await isFlareActive(repos)).toBe(false);
     await fireEvent.press(await screen.findByRole('button', { name: 'Turn on flare mode' }));
-    expect(await screen.findByText(/Flare mode is on/)).toBeTruthy();
+    expect(await screen.findByText(/Be gentle with yourself/)).toBeTruthy();
     expect(await isFlareActive(repos)).toBe(true);
   });
 
@@ -127,7 +134,7 @@ describe('Today with Flare mode', () => {
       medication: { [med.id]: ['20:00'] },
       morning: { on: true, time: '18:00' },
     });
-    await fireEvent(screen.getByRole('switch', { name: 'Flare mode' }), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('switch', { name: 'Flare mode' }));
     await waitFor(() => expect(port!.scheduled.length).toBeGreaterThan(0));
     expect(port!.scheduled.every((s) => s.reminder.kind === 'medication')).toBe(true);
     await fireEvent.press(await screen.findByRole('button', { name: 'Leave flare mode' }));
@@ -139,7 +146,7 @@ describe('Today with Flare mode', () => {
 
   it('works without notification support', async () => {
     const { repos } = await mountToday({ port: null });
-    await fireEvent(screen.getByRole('switch', { name: 'Flare mode' }), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('switch', { name: 'Flare mode' }));
     await waitFor(async () => expect(await isFlareActive(repos)).toBe(true));
   });
 

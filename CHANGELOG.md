@@ -19,6 +19,9 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ### Changed
 - Visual design system ("Soft daylight"): tonal surfaces, larger corner radii, a Material 3 style type scale, a consistent icon set, and a calm Evening palette (not yet switchable in the app).
 
+- Today is now a home (greeting, today's mode, next step, quick log). The check-in asks one question at a time and every question can be skipped.
+- Navigation uses a Material 3 style bar, with Log pain as a floating button.
+
 ### Not included
 - The optional "Log with Lumen" AI companion (design only, awaiting approval).
 
