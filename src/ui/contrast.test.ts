@@ -1,4 +1,4 @@
-import { contrastRatio, pairs, report } from './contrast';
+import { contrastRatio, pairsFor, report, schemes } from './contrast';
 
 describe('contrast helper', () => {
   it('matches known WCAG values', () => {
@@ -7,13 +7,17 @@ describe('contrast helper', () => {
   });
 });
 
-describe('design token contrast', () => {
-  it.each(pairs.map((p) => [p.name, p] as const))('%s', (_name, p) => {
+describe.each(Object.entries(schemes))('design token contrast: %s', (_scheme, palette) => {
+  it.each(pairsFor(palette).map((p) => [p.name, p] as const))('%s', (_name, p) => {
     expect(contrastRatio(p.fg, p.bg)).toBeGreaterThanOrEqual(p.min);
   });
 
   it('prints a report for the record', () => {
-    expect(report()).toContain('PASS');
-    expect(report()).not.toContain('FAIL');
+    expect(report(palette)).toContain('PASS');
+    expect(report(palette)).not.toContain('FAIL');
   });
+});
+
+it('light and evening palettes define exactly the same keys', () => {
+  expect(Object.keys(schemes.evening).sort()).toEqual(Object.keys(schemes.light).sort());
 });

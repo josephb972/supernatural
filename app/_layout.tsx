@@ -23,6 +23,7 @@ import { expoAuthPort, expoPdfPort } from '@/lib/platform/expo';
 import { CalendarProvider } from '@/lib/calendar/context';
 import { expoCalendarPort } from '@/lib/calendar/expo';
 import { RepositoriesProvider } from '@/lib/repositories';
+import { iconFont } from '@/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     AtkinsonHyperlegible_400Regular,
     AtkinsonHyperlegible_700Bold,
+    ...iconFont,
   });
   const [repos, setRepos] = useState<Repositories | null>(null);
   const [failed, setFailed] = useState(false);

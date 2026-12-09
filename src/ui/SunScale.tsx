@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { ScaleValue } from './ScalePills';
-import { colors, sunLevels } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { sunLevels } from './tokens';
 
 type Props = {
   value: ScaleValue | null;
@@ -26,6 +27,8 @@ const RAY_COUNT = 24;
 export function SunScale({ value, onChange }: Props) {
   const level = value ?? 3;
   const look = sunLevels[level - 1]!;
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [spin] = useState(() => new Animated.Value(0));
   const [pulse] = useState(() => new Animated.Value(0));
   const [reduce, setReduce] = useState(true);
@@ -184,7 +187,7 @@ export function SunScale({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   stage: {
     height: STAGE_H,
     borderTopLeftRadius: 160,
@@ -192,9 +195,9 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 14,
     borderBottomRightRadius: 14,
     overflow: 'hidden',
-    backgroundColor: colors.border,
+    backgroundColor: c.border,
   },
   fill: { position: 'absolute', left: 0, top: 0 },
   glow: { position: 'absolute', left: '50%', marginLeft: -RAY_BOX / 2, top: STAGE_H - RAY_BOX / 2 },
   rays: { position: 'absolute', left: '50%', marginLeft: -RAY_BOX / 2, top: STAGE_H - RAY_BOX / 2 },
-});
+}));

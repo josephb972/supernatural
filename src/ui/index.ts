@@ -1,13 +1,33 @@
 export * from './tokens';
-export { Text } from './Text';
-export { Icon, type IconName } from './icons';
+export {
+  ThemeProvider,
+  useTheme,
+  makeStyles,
+  resolveScheme,
+  type ThemeMode,
+  type Scheme,
+} from './theme';
+export { Text, type TextTone } from './Text';
+export { Icon, iconFont, ICON_NAMES, type IconName } from './icons';
 export { Button, type ButtonVariant } from './Button';
 export { Chip } from './Chip';
 export { SegmentedControl } from './SegmentedControl';
-export { Card } from './Card';
+export { Card, type CardTone, type CardContainer } from './Card';
 export { ScalePills, type ScaleValue } from './ScalePills';
 export { Dropdown } from './Dropdown';
 export { SunScale } from './SunScale';
 export { PainStrength, painLabel } from './PainStrength';
 export { Tag, type TagKind } from './Tag';
 export { TabBar, type TabItem } from './TabBar';
+export { TopAppBar, type AppBarAction } from './TopAppBar';
+export { NavigationBar, type NavItem } from './NavigationBar';
+export { Fab } from './Fab';
+export { ListItem } from './ListItem';
+export { SectionHeader } from './SectionHeader';
+export { BottomSheet } from './BottomSheet';
+export { Snackbar } from './Snackbar';
+export { EmptyState } from './EmptyState';
+export { Skeleton, SkeletonList } from './Skeleton';
+export { StatTile } from './StatTile';
+export { ProgressRing } from './ProgressRing';
+export { useReducedMotion } from './motion';

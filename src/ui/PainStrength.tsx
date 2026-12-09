@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from './icons';
 import { Text } from './Text';
-import { colors, MIN_TOUCH, radius, space } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { MIN_TOUCH, radius, space } from './tokens';
 
 export const PAIN_MIN = 0;
 export const PAIN_MAX = 10;
@@ -30,6 +31,8 @@ function clamp(n: number) {
  * The bar grows in height as well as fill, so it reads without colour.
  */
 export function PainStrength({ value, onChange }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const label = painLabel(value);
   const severe = value >= 7;
   return (
@@ -43,7 +46,7 @@ export function PainStrength({ value, onChange }: Props) {
           onPress={() => onChange(clamp(value - 1))}
           style={[styles.step, value <= PAIN_MIN && styles.disabled]}
         >
-          <Icon name="minus" size={28} color={colors.teal} />
+          <Icon name="minus" size={28} color={colors.tealText} />
         </Pressable>
         <View
           accessible
@@ -57,7 +60,7 @@ export function PainStrength({ value, onChange }: Props) {
           }}
           style={styles.readout}
         >
-          <Text bold style={[styles.number, severe && { color: colors.severe }]}>
+          <Text bold style={[styles.number, severe && { color: colors.severeText }]}>
             {String(value)}
           </Text>
           <Text size="large" bold tone={severe ? 'severe' : 'ink'}>
@@ -72,7 +75,7 @@ export function PainStrength({ value, onChange }: Props) {
           onPress={() => onChange(clamp(value + 1))}
           style={[styles.step, value >= PAIN_MAX && styles.disabled]}
         >
-          <Icon name="plus" size={28} color={colors.teal} />
+          <Icon name="plus" size={28} color={colors.tealText} />
         </Pressable>
       </View>
       <View style={styles.bar} importantForAccessibility="no-hide-descendants">
@@ -101,7 +104,7 @@ export function PainStrength({ value, onChange }: Props) {
 
 const NUMBER_SIZE = 56;
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: space.md },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   step: {
@@ -109,8 +112,8 @@ const styles = StyleSheet.create({
     height: MIN_TOUCH + 8,
     borderRadius: radius.pill,
     borderWidth: 2,
-    borderColor: colors.teal,
-    backgroundColor: colors.surface,
+    borderColor: c.teal,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -119,7 +122,7 @@ const styles = StyleSheet.create({
   number: { fontSize: NUMBER_SIZE, lineHeight: NUMBER_SIZE + 6 },
   bar: { flexDirection: 'row', alignItems: 'flex-end', gap: 4, height: BAR_BASE + 9 * BAR_STEP },
   seg: { flex: 1, borderRadius: 4 },
-  segOn: { backgroundColor: colors.teal },
-  segOff: { backgroundColor: colors.border, borderWidth: 1, borderColor: colors.controlBorder },
+  segOn: { backgroundColor: c.teal },
+  segOff: { backgroundColor: c.border, borderWidth: 1, borderColor: c.controlBorder },
   scale: { flexDirection: 'row', justifyContent: 'space-between' },
-});
+}));

@@ -24,5 +24,14 @@ Do this on a real phone with a development build, once per release candidate. Ti
 - [ ] Deny every permission (calendar, notifications, biometrics): the app still works.
 - [ ] Airplane mode: everything works.
 
+## UI revamp checks (Prompt 7.1, added in Phase A)
+- [ ] Material icons show (no blank squares or "?") on the first launch after install.
+- [ ] Evening and Light palettes look right on the phone (use /dev/gallery in a dev build and the Theme switch).
+- [ ] Bottom sheet: drag handle look, scrim tap closes it, the Android back button closes it, TalkBack reads the title first.
+- [ ] Snackbar is announced by TalkBack without stealing focus.
+- [ ] Navigation bar items are reachable with TalkBack and read "selected".
+- [ ] With "Remove animations" on, the bottom sheet appears without sliding and the Snackbar without fading.
+- [ ] Font size at 200%: nothing in /dev/gallery is clipped (nav labels shrink, the type scale grows).
+
 ## Record
 Date, phone model, OS version, build number, what failed. Put failures in PROGRESS.md.

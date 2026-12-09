@@ -16,6 +16,9 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 - Settings and privacy: export everything, import, erase everything.
 - Encrypted on-device database; no accounts, analytics or tracking.
 
+### Changed
+- Visual design system ("Soft daylight"): tonal surfaces, larger corner radii, a Material 3 style type scale, a consistent icon set, and a calm Evening palette (not yet switchable in the app).
+
 ### Not included
 - The optional "Log with Lumen" AI companion (design only, awaiting approval).
 

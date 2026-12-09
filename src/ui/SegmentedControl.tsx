@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Text } from './Text';
-import { colors, MIN_TOUCH, radius, space } from './tokens';
+import { makeStyles } from './theme';
+import { MIN_TOUCH, radius, space } from './tokens';
 
 type Props<T extends string> = {
   options: readonly { value: T; label: string }[];
@@ -16,6 +17,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   accessibilityLabel,
 }: Props<T>) {
+  const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={styles.row}>
       {options.map((o) => {
@@ -39,13 +41,13 @@ export function SegmentedControl<T extends string>({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
     borderRadius: radius.pill,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.surface,
+    borderColor: c.controlBorder,
+    backgroundColor: c.surface,
     padding: 2,
   },
   seg: {
@@ -56,6 +58,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  on: { backgroundColor: colors.teal },
+  on: { backgroundColor: c.teal },
   label: { textAlign: 'center' },
-});
+}));

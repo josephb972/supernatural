@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from './icons';
 import { Text } from './Text';
-import { colors, MIN_TOUCH, radius, space } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { MIN_TOUCH, radius, space } from './tokens';
 
 type Props<T extends string> = {
   label: string;
@@ -14,6 +15,8 @@ type Props<T extends string> = {
 
 /** A drop-down list: shows the choice, opens the options below it, closes after a pick. */
 export function Dropdown<T extends string>({ label, options, value, onChange }: Props<T>) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const current = options.find((o) => o.value === value);
   return (
@@ -66,7 +69,7 @@ export function Dropdown<T extends string>({ label, options, value, onChange }: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: space.xs },
   field: {
     minHeight: MIN_TOUCH,
@@ -74,17 +77,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.sm,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     paddingHorizontal: space.md,
   },
   grow: { flex: 1 },
   list: {
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     overflow: 'hidden',
   },
   option: {
@@ -93,5 +96,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
   },
-  on: { backgroundColor: colors.teal },
-});
+  on: { backgroundColor: c.teal },
+}));

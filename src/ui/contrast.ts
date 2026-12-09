@@ -1,5 +1,5 @@
 /** WCAG 2.x contrast helpers. Pure, so they can be unit tested and run in CI. */
-import { colors } from './tokens';
+import { colors, eveningColors, type Palette } from './tokens';
 
 function channel(v: number): number {
   const s = v / 255;
@@ -23,46 +23,60 @@ export type Pair = { name: string; fg: string; bg: string; min: number };
 const TEXT = 4.5;
 const UI = 3;
 
-/** Every foreground/background pairing the UI uses. */
-export const pairs: Pair[] = [
-  { name: 'ink on background', fg: colors.ink, bg: colors.background, min: TEXT },
-  { name: 'ink on surface', fg: colors.ink, bg: colors.surface, min: TEXT },
-  { name: 'muted on background', fg: colors.muted, bg: colors.background, min: TEXT },
-  { name: 'muted on surface', fg: colors.muted, bg: colors.surface, min: TEXT },
-  { name: 'teal on background (quiet link)', fg: colors.teal, bg: colors.background, min: TEXT },
-  { name: 'teal on surface', fg: colors.teal, bg: colors.surface, min: TEXT },
-  { name: 'teal on teal-soft (active tab)', fg: colors.teal, bg: colors.tealSoft, min: TEXT },
-  { name: 'muted on teal-soft', fg: colors.muted, bg: colors.tealSoft, min: TEXT },
-  { name: 'white on teal', fg: colors.onTeal, bg: colors.teal, min: TEXT },
-  { name: 'light teal text on teal', fg: colors.onTealMuted, bg: colors.teal, min: TEXT },
-  { name: 'ink on amber (primary button)', fg: colors.ink, bg: colors.amber, min: TEXT },
-  { name: 'white on mind purple', fg: colors.onTeal, bg: colors.mind, min: TEXT },
-  { name: 'mind purple on surface', fg: colors.mind, bg: colors.surface, min: TEXT },
-  { name: 'severe on background', fg: colors.severe, bg: colors.background, min: TEXT },
-  { name: 'severe on surface', fg: colors.severe, bg: colors.surface, min: TEXT },
-  { name: 'white on severe', fg: colors.onTeal, bg: colors.severe, min: TEXT },
-  { name: 'Tag essential', fg: colors.tealDeep, bg: colors.tealSoft, min: TEXT },
-  { name: 'Tag kept', fg: colors.keptDeep, bg: colors.keptSoft, min: TEXT },
-  { name: 'Tag moved/shortened', fg: colors.movedDeep, bg: colors.movedSoft, min: TEXT },
-  { name: 'Tag later/optional', fg: colors.laterDeep, bg: colors.laterSoft, min: TEXT },
-  { name: 'Tag bonus', fg: colors.mindDeep, bg: colors.mindSoft, min: TEXT },
-  {
-    name: 'control border on surface (non-text)',
-    fg: colors.controlBorder,
-    bg: colors.surface,
-    min: UI,
-  },
-  {
-    name: 'control border on background (non-text)',
-    fg: colors.controlBorder,
-    bg: colors.background,
-    min: UI,
-  },
-  { name: 'teal on background (non-text)', fg: colors.teal, bg: colors.background, min: UI },
-];
+/** Every foreground/background pairing the UI uses, for one palette. */
+export function pairsFor(c: Palette): Pair[] {
+  const t = (name: string, fg: string, bg: string): Pair => ({ name, fg, bg, min: TEXT });
+  const u = (name: string, fg: string, bg: string): Pair => ({ name, fg, bg, min: UI });
+  return [
+    t('ink on background', c.ink, c.background),
+    t('ink on surfaceLow', c.ink, c.surfaceLow),
+    t('ink on surface', c.ink, c.surface),
+    t('ink on surfaceHigh', c.ink, c.surfaceHigh),
+    t('muted on background', c.muted, c.background),
+    t('muted on surfaceLow', c.muted, c.surfaceLow),
+    t('muted on surface', c.muted, c.surface),
+    t('muted on surfaceHigh', c.muted, c.surfaceHigh),
+    t('teal text on background (quiet link)', c.tealText, c.background),
+    t('teal text on surface', c.tealText, c.surface),
+    t('teal text on surfaceHigh', c.tealText, c.surfaceHigh),
+    t('teal text on teal-soft', c.tealText, c.tealSoft),
+    t('muted on teal-soft', c.muted, c.tealSoft),
+    t('white on teal fill', c.onTeal, c.teal),
+    t('light teal text on teal fill', c.onTealMuted, c.teal),
+    t('ink on tealContainer', c.ink, c.tealContainer),
+    t('on-tealContainer on tealContainer', c.onTealContainer, c.tealContainer),
+    t('on-tealContainer on surfaceLow (nav icon)', c.onTealContainer, c.surfaceLow),
+    t('on-amber on amber (primary button, FAB)', c.onAmber, c.amber),
+    t('on-amberContainer on amberContainer', c.onAmberContainer, c.amberContainer),
+    t('white on mind fill', c.onTeal, c.mind),
+    t('mind text on surface', c.mindText, c.surface),
+    t('on-mindContainer on mindContainer', c.onMindContainer, c.mindContainer),
+    t('severe text on background', c.severeText, c.background),
+    t('severe text on surface', c.severeText, c.surface),
+    t('white on severe fill', c.onTeal, c.severe),
+    t('on-severeContainer on severeContainer', c.onSevereContainer, c.severeContainer),
+    t('Tag essential', c.tealDeep, c.tealSoft),
+    t('Tag kept', c.keptDeep, c.keptSoft),
+    t('Tag moved/shortened', c.movedDeep, c.movedSoft),
+    t('Tag later/optional', c.laterDeep, c.laterSoft),
+    t('Tag bonus', c.mindDeep, c.mindSoft),
+    t('Snackbar text (background on ink)', c.background, c.ink),
+    u('control border on surface (non-text)', c.controlBorder, c.surface),
+    u('control border on surfaceLow (non-text)', c.controlBorder, c.surfaceLow),
+    u('control border on background (non-text)', c.controlBorder, c.background),
+    u('teal text on background (non-text)', c.tealText, c.background),
+    u('teal text on surface (ring, icons, outline)', c.tealText, c.surface),
+    u('severe text on surface (ring over limit)', c.severeText, c.surface),
+  ];
+}
 
-export function report(): string {
-  return pairs
+export const schemes = { light: colors, evening: eveningColors } as const;
+
+/** Light-palette pairs (kept for the older import). */
+export const pairs: Pair[] = pairsFor(colors);
+
+export function report(c: Palette = colors): string {
+  return pairsFor(c)
     .map((p) => {
       const r = contrastRatio(p.fg, p.bg);
       return `${r >= p.min ? 'PASS' : 'FAIL'}  ${r.toFixed(2).padStart(5)}:1  (need ${p.min})  ${p.name}`;

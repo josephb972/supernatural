@@ -1,8 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Icon } from './icons';
 import { Text } from './Text';
-import { colors, radius, space } from './tokens';
+import { makeStyles, useTheme } from './theme';
+import { radius, space } from './tokens';
 
 export type ScaleValue = 1 | 2 | 3 | 4 | 5;
 
@@ -19,6 +20,8 @@ type Props = {
 const SCALE_MIN_HEIGHT = 64;
 
 export function ScalePills({ labels, value, onChange, accessibilityLabel, tone = 'teal' }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const fill = tone === 'mind' ? colors.mind : colors.teal;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={styles.row}>
@@ -53,7 +56,7 @@ export function ScalePills({ labels, value, onChange, accessibilityLabel, tone =
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   row: { flexDirection: 'row', gap: 6 },
   pill: {
     flex: 1,
@@ -61,11 +64,11 @@ const styles = StyleSheet.create({
     minHeight: SCALE_MIN_HEIGHT,
     borderRadius: radius.sm,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
-    backgroundColor: colors.surface,
+    borderColor: c.controlBorder,
+    backgroundColor: c.surface,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,
     paddingHorizontal: space.xs,
   },
-});
+}));
