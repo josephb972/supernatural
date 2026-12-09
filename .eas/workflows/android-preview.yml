@@ -1,0 +1,10 @@
+# Manual only: no `on:` trigger, so nothing builds until someone starts it.
+# Builds the committed code on Expo's servers (not a laptop folder).
+name: Android preview build
+
+jobs:
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: preview
