@@ -1,4 +1,4 @@
-import { LATEST_VERSION } from './migrations';
+import { BACKFILL_EPISODES_SQL, LATEST_VERSION } from './migrations';
 import { ValidationError, type Db, type Services, type SqlValue } from './types';
 
 export const EXPORT_APP = 'lumen';
@@ -12,6 +12,7 @@ export const EXPORT_TABLES = [
   'profile',
   'check_in',
   'pain_entry',
+  'pain_episode',
   'pain_entry_region',
   'pain_entry_type',
   'pain_entry_trigger',
@@ -129,6 +130,8 @@ export function exportImport(db: Db, s: Services) {
           rows++;
         }
       }
+      // Files from before pain episodes have none: build them from the entries.
+      if (file.schemaVersion < 4) await db.exec(BACKFILL_EPISODES_SQL);
     });
     return { rows };
   }

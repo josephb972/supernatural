@@ -137,6 +137,8 @@ describe('PatternsScreen', () => {
       'What your body is telling you',
       'Pain and energy',
       'Mood',
+      'Pain by place',
+      'Neck',
       'Lumen noticed',
       'Short sleep, sore day',
       'Pain is often logged around 13:00',

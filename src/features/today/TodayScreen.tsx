@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { CheckInScreen } from '@/features/checkin';
+import { DailyPainCheck } from '@/features/pain/DailyPainCheck';
 import { FlareHome } from '@/features/flare/FlareHome';
 import { shouldOfferFlare } from '@/features/flare/rules';
-import {
-  dismissFlareOffer,
-  flareOfferDismissed,
-  isFlareActive,
-  setFlareActive,
-} from '@/features/flare/store';
+import { setFlareMode } from '@/features/flare/mode';
+import { dismissFlareOffer, flareOfferDismissed, isFlareActive } from '@/features/flare/store';
 import { flareStrings as t } from '@/features/flare/strings';
 import { useNotifications } from '@/features/reminders/context';
-import { syncReminders } from '@/features/reminders/service';
 import { addDays } from '@/lib/dates';
 import { useNow, useRepositories, useToday } from '@/lib/repositories';
 import { Button, Card, colors, MIN_TOUCH, space, Text } from '@/ui';
@@ -25,6 +21,8 @@ type Props = {
   onLogPain: (simple: boolean) => void;
   /** Opens the pain diary. */
   onOpenDiary?: () => void;
+  /** Changes each time the tab is shown, so a change made in Settings is picked up. */
+  refreshToken?: number;
 };
 
 /**
@@ -37,6 +35,7 @@ export function TodayScreen({
   onOpenSettings,
   onLogPain,
   onOpenDiary,
+  refreshToken = 0,
 }: Props) {
   const repos = useRepositories();
   const port = useNotifications();
@@ -63,14 +62,12 @@ export function TodayScreen({
     return () => {
       cancelled = true;
     };
-  }, [repos, today]);
+  }, [repos, today, refreshToken]);
 
   async function setMode(on: boolean) {
     setFlare(on);
     setOffer(false);
-    await setFlareActive(repos, on);
-    // Non-essential reminders stop in flare mode and come back when it ends.
-    if (port) await syncReminders(repos, port, now()).catch(() => null);
+    await setFlareMode(repos, port, now(), on);
   }
 
   if (flare === null) return <View style={styles.screen} />;
@@ -98,37 +95,21 @@ export function TodayScreen({
               />
             </Card>
           )}
-          <CheckInScreen onDone={onCheckedIn} />
+          <CheckInScreen
+            onDone={onCheckedIn}
+            header={<DailyPainCheck refreshToken={refreshToken} />}
+          />
         </>
       )}
-      <View style={styles.bar}>
-        <View style={styles.row}>
-          <View style={styles.grow}>
-            <Text bold>{t.switchLabel}</Text>
-            <Text size="small" tone="muted">
-              {t.switchHint}
-            </Text>
-          </View>
-          <Switch
-            accessibilityRole="switch"
-            accessibilityLabel={t.switchLabel}
-            accessibilityHint={t.switchHint}
-            value={flare}
-            onValueChange={(v) => void setMode(v)}
-            trackColor={{ false: colors.controlBorder, true: colors.teal }}
-            thumbColor={colors.surface}
-          />
+      {!flare && (
+        <View style={[styles.bar, styles.row]}>
+          {onOpenDiary && <Button title="Pain diary" variant="quiet" onPress={onOpenDiary} />}
+          <Button title="Reminders" variant="quiet" onPress={onOpenReminders} />
+          {onOpenSettings && (
+            <Button title="Settings and privacy" variant="quiet" onPress={onOpenSettings} />
+          )}
         </View>
-        {!flare && (
-          <View style={styles.row}>
-            {onOpenDiary && <Button title="Pain diary" variant="quiet" onPress={onOpenDiary} />}
-            <Button title="Reminders" variant="quiet" onPress={onOpenReminders} />
-            {onOpenSettings && (
-              <Button title="Settings and privacy" variant="quiet" onPress={onOpenSettings} />
-            )}
-          </View>
-        )}
-      </View>
+      )}
     </View>
   );
 }
@@ -144,5 +125,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
-  grow: { flex: 1 },
 });

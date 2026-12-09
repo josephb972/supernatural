@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { CheckIn, Scale5 } from '@/db/models';
@@ -24,9 +24,11 @@ const ROWS = [
 type Props = {
   /** Called after saving so the route can open the plan. */
   onDone: () => void;
+  /** Shown at the top of the screen, e.g. the daily "is this still there?" question. */
+  header?: ReactNode;
 };
 
-export function CheckInScreen({ onDone }: Props) {
+export function CheckInScreen({ onDone, header }: Props) {
   const repos = useRepositories();
   const { checkIns } = repos;
   const today = useToday();
@@ -84,6 +86,7 @@ export function CheckInScreen({ onDone }: Props) {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      {header}
       <Text size="caption" tone="muted">
         {formatDayLong(today)}
       </Text>

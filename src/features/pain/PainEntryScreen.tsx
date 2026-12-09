@@ -86,7 +86,7 @@ export function PainEntryScreen({ id, onClose, onEdit, reloadKey = 0 }: Props) {
         <Field label={d.duration}>
           {[
             entry.durationKind ? painStrings.durations[entry.durationKind] : null,
-            entry.ongoing ? painStrings.duration.ongoing : null,
+            entry.ongoing ? d.stillThere : null,
           ].filter((x): x is string => x !== null)}
         </Field>
         <Field label={d.triggers}>{entry.triggers.map((k) => painStrings.triggerLabels[k])}</Field>

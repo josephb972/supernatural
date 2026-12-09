@@ -67,15 +67,17 @@ async function mountToday(
       </NotificationProvider>
     </RepositoriesProvider>,
   );
-  await screen.findByRole('switch', { name: 'Flare mode' });
+  await screen
+    .findByRole('button', { name: o.flare ? 'Leave flare mode' : 'Reminders' })
+    .catch(() => null);
   return { repos, port, ...cbs };
 }
 
 describe('Today with Flare mode', () => {
-  it('shows the normal check-in, with a Flare switch within thumb reach at the bottom', async () => {
+  it('shows the normal check-in; the Flare switch now lives in Settings, not on Today', async () => {
     await mountToday();
     expect(await screen.findByRole('header', { name: 'How are you today?' })).toBeTruthy();
-    expect(screen.getByRole('switch', { name: 'Flare mode' }).props.value).toBe(false);
+    expect(screen.queryByRole('switch', { name: 'Flare mode' })).toBeNull();
     expect(screen.queryByText('Would flare mode help?')).toBeNull();
   });
 
@@ -120,14 +122,14 @@ describe('Today with Flare mode', () => {
 
   it('turning flare on cancels non-essential reminders and turning it off brings them back', async () => {
     const port = fakeNotifications();
-    const { repos } = await mountToday({ port });
+    const { repos } = await mountToday({ port, hard: true });
     const med = (await repos.medications.list())[0]!;
     await saveConfig(repos, {
       ...DEFAULT_CONFIG,
       medication: { [med.id]: ['20:00'] },
       morning: { on: true, time: '18:00' },
     });
-    await fireEvent(screen.getByRole('switch', { name: 'Flare mode' }), 'valueChange', true);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Turn on flare mode' }));
     await waitFor(() => expect(port!.scheduled.length).toBeGreaterThan(0));
     expect(port!.scheduled.every((s) => s.reminder.kind === 'medication')).toBe(true);
     await fireEvent.press(await screen.findByRole('button', { name: 'Leave flare mode' }));
@@ -138,8 +140,8 @@ describe('Today with Flare mode', () => {
   });
 
   it('works without notification support', async () => {
-    const { repos } = await mountToday({ port: null });
-    await fireEvent(screen.getByRole('switch', { name: 'Flare mode' }), 'valueChange', true);
+    const { repos } = await mountToday({ port: null, hard: true });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Turn on flare mode' }));
     await waitFor(async () => expect(await isFlareActive(repos)).toBe(true));
   });
 

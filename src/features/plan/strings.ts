@@ -8,7 +8,8 @@ export const planStrings = {
   reserve: (n: number) => `${n} points kept in reserve for tomorrow`,
   whyHeading: 'Why this plan',
   today: 'Today',
-  empty: 'Nothing is planned yet. Rest blocks and your calendar items will appear here.',
+  empty:
+    'Nothing is planned yet. Add something below, or connect your calendar, and it will appear here. Resting is a fine plan too.',
   anytime: 'Anytime',
   points: (n: number) => (n === 1 ? '1 pt' : `${n} pts`),
   wasPoints: (n: number) => `was ${n}`,

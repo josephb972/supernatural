@@ -41,6 +41,12 @@ export const settingsStrings = {
     backupNote:
       'Lumen data cannot be restored from a phone backup, so export a file before changing phones.',
   },
+  flare: {
+    heading: 'Flare mode',
+    body: 'Shows only what you need on a hard day: log pain, medication, a rest timer, breathing and help. Only medication reminders continue. You can turn it off here or from the Today screen.',
+    label: 'Flare mode',
+    error: 'That did not save. Nothing is lost; you can try again.',
+  },
   about: {
     heading: 'About',
     version: (v: string) => `Lumen version ${v}`,

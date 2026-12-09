@@ -25,7 +25,7 @@ export const insightStrings = {
   summaryNote:
     'These are observations from your own entries, not medical advice. Talk to your doctors about anything that worries you.',
   diary: 'Pain diary',
-  byPlace: 'Pain by place',
+  diaryByPlace: 'Places over time',
   evidenceTitle: 'The entries behind this',
   evidenceNone: 'No entries found for these days.',
   checkInLine: (e: number, b: number, m: number, sleep: number | null) =>
@@ -33,4 +33,27 @@ export const insightStrings = {
   painLine: (time: string, where: string, strength: number, label: string) =>
     `${time}: ${where}, ${strength} of 10 (${label})`,
   back: 'Back',
+  byPlace: {
+    heading: 'Pain by place',
+    intro:
+      'Each pain is counted in days, from the day you first logged it until you said it had gone.',
+    none: 'No pain in this time range.',
+    episodes: (n: number) => (n === 1 ? '1 time' : `${n} times`),
+    daysOf: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+    nowOpen: (day: number) => `Now: day ${day}, still there`,
+    longest: (days: string) => `Longest: ${days}`,
+    usual: (days: string) => `Usually lasts: ${days}`,
+    usualNone: 'Usual length: none finished yet',
+    peak: (n: number, label: string) => `Strongest: ${n} of 10 (${label})`,
+    show: 'Show each time',
+    hide: 'Hide',
+    showLabel: (place: string) => `Show each time for ${place}`,
+    hideLabel: (place: string) => `Hide the list for ${place}`,
+    episodeLine: (from: string, to: string | null, days: string, peak: number) =>
+      `${from} to ${to ?? 'now (still there)'}: ${days}, strongest ${peak} of 10`,
+    dayLine: (n: number, strength: number, label: string) =>
+      `Day ${n}: ${strength} of 10 (${label})`,
+    noStrength: 'No strength logged',
+    barLabel: (place: string, peak: number) => `${place}, strongest ${peak} of 10`,
+  },
 } as const;

@@ -195,6 +195,15 @@ export interface PainEntry {
   note: string | null;
 }
 
+/** One pain in one place, from the day it started until the day she said it was gone. */
+export interface PainEpisode {
+  id: string;
+  region: BodyRegion;
+  startedDay: DayString;
+  /** null while it is still there. */
+  endedDay: DayString | null;
+}
+
 export interface DayPlan {
   day: DayString;
   mode: DayMode;

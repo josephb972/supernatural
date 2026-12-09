@@ -101,7 +101,7 @@ describe('pain entries', () => {
       types: [],
       triggers: [],
       durationKind: null,
-      ongoing: false,
+      ongoing: true,
       mindState: null,
       note: null,
     });

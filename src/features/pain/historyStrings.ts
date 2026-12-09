@@ -60,6 +60,7 @@ export const historyStrings = {
   },
   detail: {
     title: 'Pain entry',
+    stillThere: 'Still happening now',
     when: 'When',
     where: 'Where',
     strength: 'Strength',

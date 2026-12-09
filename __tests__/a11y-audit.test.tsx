@@ -157,7 +157,7 @@ const SCREENS: [
   [
     'Today (flare offer)',
     () => <TodayScreen onCheckedIn={noop} onOpenReminders={noop} onLogPain={noop} />,
-    async () => void (await screen.findByRole('switch', { name: 'Flare mode' })),
+    async () => void (await screen.findByRole('button', { name: 'Reminders' })),
   ],
   [
     'Flare mode',
