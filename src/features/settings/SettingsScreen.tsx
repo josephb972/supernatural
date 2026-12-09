@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
-
 import { useCalendar } from '@/lib/calendar/context';
 import { useFiles } from '@/lib/platform/context';
 import { useNow, useRepositories } from '@/lib/repositories';
-import { Button, Card, colors, space, Text } from '@/ui';
+import { Button, Card, ListItem, Screen, SectionHeader, Text, TopAppBar } from '@/ui';
 
 import { useNotifications } from '../reminders/context';
 import {
@@ -19,13 +17,23 @@ import { settingsStrings as t } from './strings';
 type Props = {
   version: string;
   onOpenFeedback?: () => void;
+  /** Opens the reminders screen. */
+  onOpenReminders?: () => void;
+  /** Closes the screen (back button in the app bar). */
+  onClose?: () => void;
   /** Called after everything is erased so the app can restart its state. */
   onErased?: () => void;
 };
 
 type Msg = { text: string; tone: 'ok' | 'bad' } | null;
 
-export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
+export function SettingsScreen({
+  version,
+  onOpenFeedback,
+  onOpenReminders,
+  onClose,
+  onErased,
+}: Props) {
   const repos = useRepositories();
   const now = useNow();
   const files = useFiles();
@@ -106,23 +114,29 @@ export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
     });
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} onBack={onClose} />}>
+      {onOpenReminders && (
+        <>
+          <SectionHeader title={t.reminders.heading} icon="bell" />
+          <Card>
+            <ListItem
+              icon="bell"
+              title={t.reminders.title}
+              supporting={t.reminders.supporting}
+              onPress={onOpenReminders}
+            />
+          </Card>
+        </>
+      )}
 
+      <SectionHeader title={t.privacy.heading} icon="lock" />
       <Card>
-        <Text accessibilityRole="header" bold>
-          {t.privacy.heading}
-        </Text>
         {t.privacy.points.map((p) => (
           <Text key={p}>{p}</Text>
         ))}
       </Card>
 
-      <Text accessibilityRole="header" size="large" bold>
-        {t.data.heading}
-      </Text>
+      <SectionHeader title={t.data.heading} icon="download" />
       {!files && <Text tone="muted">{t.data.unavailable}</Text>}
 
       <Card>
@@ -200,18 +214,11 @@ export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
         </Text>
       )}
 
-      <Text accessibilityRole="header" size="large" bold>
-        {t.about.heading}
-      </Text>
+      <SectionHeader title={t.about.heading} icon="info" />
       <Text>{t.about.version(version)}</Text>
       {onOpenFeedback && (
         <Button variant="secondary" title={t.about.feedback} onPress={onOpenFeedback} />
       )}
-    </ScrollView>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
-});

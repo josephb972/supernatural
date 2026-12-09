@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, Share, StyleSheet, TextInput } from 'react-native';
+import { Share, TextInput } from 'react-native';
 
 import { useRepositories, useToday } from '@/lib/repositories';
 import {
   Button,
   Card,
-  colors,
   fontFamily,
   fontSize,
   MIN_TOUCH,
@@ -14,6 +13,9 @@ import {
   space,
   Text,
   type ScaleValue,
+  makeStyles,
+  Screen,
+  TopAppBar,
 } from '@/ui';
 
 import { feedbackText, loadFeedback, saveFeedback, type FeedbackEntry } from './store';
@@ -21,6 +23,7 @@ import { feedbackStrings as t } from './strings';
 
 /** Not in the main navigation: reached from Settings. Feedback stays on the phone until she shares it. */
 export function FeedbackScreen({ onClose }: { onClose: () => void }) {
+  const styles = useStyles();
   const repos = useRepositories();
   const today = useToday();
   const [all, setAll] = useState<FeedbackEntry[]>([]);
@@ -71,14 +74,7 @@ export function FeedbackScreen({ onClose }: { onClose: () => void }) {
 
   const earlier = all.filter((e) => e.day !== today);
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-    >
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} />}>
       <Text tone="muted">{t.intro}</Text>
 
       <Text accessibilityRole="header" bold>
@@ -153,23 +149,21 @@ export function FeedbackScreen({ onClose }: { onClose: () => void }) {
       </Card>
 
       <Button title={t.back} variant="quiet" onPress={onClose} />
-    </ScrollView>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
+const useStyles = makeStyles((c) => ({
   input: {
     minHeight: MIN_TOUCH * 2,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     padding: space.md,
-    color: colors.ink,
+    color: c.ink,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
     textAlignVertical: 'top',
   },
-});
+}));

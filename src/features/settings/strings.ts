@@ -1,6 +1,11 @@
 /** Settings and privacy copy. Plain and honest. */
 export const settingsStrings = {
   title: 'Settings and privacy',
+  reminders: {
+    heading: 'Reminders',
+    title: 'Gentle reminders',
+    supporting: 'Optional nudges for check-ins and medication. Off until you turn them on.',
+  },
   privacy: {
     heading: 'Your privacy',
     points: [

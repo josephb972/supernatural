@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { usePreventScreenCapture } from 'expo-screen-capture';
 
-import { Button, colors, space, Text } from '@/ui';
+import { Button, space, Text, makeStyles } from '@/ui';
 
 import { useLock } from './LockProvider';
 import { passportStrings as t } from './strings';
 
 /** Shows its children only when the passport is unlocked. Asks once on arrival, then on request. */
 export function PassportGate({ children }: { children: ReactNode }) {
+  const styles = useStyles();
   const { status, unlock } = useLock();
   const [message, setMessage] = useState<string | null>(null);
   const asked = useRef(false);
@@ -45,15 +46,15 @@ export function PassportGate({ children }: { children: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   screen: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: c.background,
     padding: space.xxl,
     gap: space.lg,
     justifyContent: 'center',
   },
-});
+}));
 
 /** While health details are on screen, block screenshots and screen recording (Android) and hide them from the app switcher. */
 function Protected({ children }: { children: ReactNode }) {

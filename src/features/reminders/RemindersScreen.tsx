@@ -1,10 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
 import type { Medication } from '@/db/models';
 import { formatDayLong, localDay } from '@/lib/dates';
 import { useNow, useRepositories } from '@/lib/repositories';
-import { Button, Card, colors, fontFamily, fontSize, MIN_TOUCH, radius, space, Text } from '@/ui';
+import {
+  Button,
+  Card,
+  fontFamily,
+  fontSize,
+  MIN_TOUCH,
+  radius,
+  space,
+  Text,
+  makeStyles,
+  useTheme,
+  Screen,
+  TopAppBar,
+} from '@/ui';
 
 import { isFlareActive } from '../flare/store';
 import { useNotifications } from './context';
@@ -24,6 +37,8 @@ import { loadConfig, loadQuiet, saveConfig, saveQuiet } from './store';
 import { reminderStrings as t } from './strings';
 
 export function RemindersScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const repos = useRepositories();
   const port = useNotifications();
   const now = useNow();
@@ -117,10 +132,7 @@ export function RemindersScreen() {
   const paused = quietActive(quiet, now());
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} />}>
       <Text tone="muted">{t.subtitle}</Text>
 
       {access !== 'granted' && (
@@ -268,7 +280,7 @@ export function RemindersScreen() {
           {message}
         </Text>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -281,6 +293,7 @@ function TimeField({
   value: string;
   onCommit: (t: string) => void;
 }) {
+  const styles = useStyles();
   const [v, setV] = useState(value);
   return (
     <View style={styles.field}>
@@ -298,21 +311,19 @@ function TimeField({
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
+const useStyles = makeStyles((c) => ({
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
   grow: { flex: 1 },
   field: { gap: space.xs },
   input: {
     minHeight: MIN_TOUCH,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     paddingHorizontal: space.md,
-    color: colors.ink,
+    color: c.ink,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
-});
+}));

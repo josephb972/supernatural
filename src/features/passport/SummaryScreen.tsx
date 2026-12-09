@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
 
 import { formatDate, formatDayLong } from '@/lib/dates';
 import { usePdf } from '@/lib/platform/context';
 import { useRepositories, useToday } from '@/lib/repositories';
-import { Button, Card, colors, space, Text } from '@/ui';
+import { Button, Card, Screen, Text, TopAppBar } from '@/ui';
 
 import { loadSummaryData } from './data';
 import { buildSummary, type Summary } from './summary';
@@ -50,10 +49,7 @@ export function SummaryScreen({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} />}>
       <Text tone="muted">{t.intro}</Text>
 
       {summary && (
@@ -115,7 +111,7 @@ export function SummaryScreen({ onClose }: { onClose: () => void }) {
         <Button title={t.create} disabled={status === 'working'} onPress={() => void create()} />
       )}
       <Button title={t.close} variant="quiet" onPress={onClose} />
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -133,8 +129,3 @@ function Block({ title, lines, empty }: { title: string; lines: string[]; empty?
     </Card>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
-});

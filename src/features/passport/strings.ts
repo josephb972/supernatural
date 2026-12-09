@@ -12,6 +12,7 @@ export const passportStrings = {
   medication: 'Medication',
   emergency: 'Emergency contact',
   rightNow: 'Right now',
+  callEmergency: (name: string) => (name ? `Call ${name}` : 'Call emergency contact'),
   notAdded: 'Not added yet',
   noneYet: 'None added yet',
   editDetails: 'Edit your details',

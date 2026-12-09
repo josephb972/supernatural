@@ -57,6 +57,29 @@ async function open(o: { files?: FakeFiles | null; onErased?: () => void } = {})
   return { repos, files, notifications, calendar };
 }
 
+describe('SettingsScreen layout', () => {
+  it('offers Reminders as a row when the screen can open it', async () => {
+    const { repos } = await createTestRepos();
+    const onOpenReminders = jest.fn();
+    await render(
+      <RepositoriesProvider repos={repos} now={() => NOW}>
+        <CalendarProvider port={fakeCalendar('granted')}>
+          <PlatformProvider auth={null} pdf={null} files={fakeFiles()}>
+            <NotificationProvider port={fakeNotifications()}>
+              <SettingsScreen version="1.0.0" onOpenReminders={onOpenReminders} />
+            </NotificationProvider>
+          </PlatformProvider>
+        </CalendarProvider>
+      </RepositoriesProvider>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: /Gentle reminders/ }));
+    expect(onOpenReminders).toHaveBeenCalled();
+    for (const h of ['Reminders', 'Your privacy', 'Your data', 'About']) {
+      expect(screen.getByRole('header', { name: h })).toBeTruthy();
+    }
+  });
+});
+
 describe('SettingsScreen', () => {
   it('states the privacy promises plainly, including "not a medical device"', async () => {
     await open();

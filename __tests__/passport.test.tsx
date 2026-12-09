@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import type { ReactNode } from 'react';
 
 import { createTestRepos } from '@/db/testing/nodeSqlite';
@@ -203,6 +203,20 @@ describe('PassportScreen', () => {
     expect(screen.getByLabelText('Medication: Sample medicine')).toBeTruthy();
     expect(screen.getByLabelText('Emergency contact: Sam (friend), 07700 900123')).toBeTruthy();
     expect(screen.getByLabelText('Right now: Right shoulder, 7 of 10 (Severe)')).toBeTruthy();
+  });
+
+  it('puts a Call button for the emergency contact on the hero card', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue();
+    await passport({ lockOff: true });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Call Sam' }));
+    expect(open).toHaveBeenCalledWith('tel:07700900123');
+    open.mockRestore();
+  });
+
+  it('shows allergies as labelled badges, not colour alone', async () => {
+    await passport({ lockOff: true });
+    expect(await screen.findByLabelText('Allergies: Sample allergen')).toBeTruthy();
+    expect(screen.getByText('Sample allergen')).toBeTruthy();
   });
 
   it('is gentle when nothing has been added', async () => {

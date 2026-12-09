@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import type { Medication } from '@/db/models';
 import { useNow, useRepositories } from '@/lib/repositories';
-import { Button, colors, space, Text } from '@/ui';
+import { Button, space, Text, makeStyles } from '@/ui';
 
 import { BigButton } from './BigButton';
 import { UrgentHelpCard } from './UrgentHelpCard';
@@ -19,6 +19,7 @@ type Props = {
 
 /** Three huge buttons, a breathing exercise, and help if needed. Nothing else. */
 export function FlareHome({ onLogPain, onLeave }: Props) {
+  const styles = useStyles();
   const [mode, setMode] = useState<Mode>('menu');
   const back = () => setMode('menu');
   return (
@@ -108,6 +109,7 @@ const REST_CHOICES = [10, 20, 30] as const;
 const TICK_MS = 1000;
 
 export function RestTimer({ onBack }: { onBack: () => void }) {
+  const styles = useStyles();
   const now = useNow();
   const [endsAt, setEndsAt] = useState<number | null>(null);
   const [clock, setClock] = useState(() => now());
@@ -170,6 +172,7 @@ export function RestTimer({ onBack }: { onBack: () => void }) {
 }
 
 function Breathing({ onBack }: { onBack: () => void }) {
+  const styles = useStyles();
   const now = useNow();
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [clock, setClock] = useState(() => now());
@@ -221,8 +224,8 @@ function Breathing({ onBack }: { onBack: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.background },
   content: { padding: space.xxl, gap: space.lg },
   center: { textAlign: 'center' },
-});
+}));

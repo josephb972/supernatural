@@ -1,17 +1,18 @@
 import { useState } from 'react';
-import { StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Switch, TextInput, View } from 'react-native';
 
 import {
   Button,
   Card,
   Chip,
-  colors,
   fontFamily,
   fontSize,
   MIN_TOUCH,
   radius,
   space,
   Text,
+  makeStyles,
+  useTheme,
 } from '@/ui';
 
 import type { Field, Values } from './sections';
@@ -39,6 +40,8 @@ export function RecordForm({
   onDelete,
   deleteName,
 }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [values, setValues] = useState<Values>(initial);
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -145,7 +148,7 @@ export function RecordForm({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   field: { gap: space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
@@ -153,12 +156,12 @@ const styles = StyleSheet.create({
   input: {
     minHeight: MIN_TOUCH,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     paddingHorizontal: space.md,
-    color: colors.ink,
+    color: c.ink,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
-});
+}));

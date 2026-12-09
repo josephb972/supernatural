@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, Card, space, Tag, Text } from '@/ui';
+import {
+  Button,
+  Card,
+  Icon,
+  ListItem,
+  space,
+  Tag,
+  Text,
+  makeStyles,
+  useTheme,
+  type IconName,
+} from '@/ui';
 
 import { RecordForm } from './RecordForm';
 import type { Section } from './sections';
@@ -13,8 +24,18 @@ type Props = {
   onChanged: () => void;
 };
 
+const SECTION_ICON: Record<string, IconName> = {
+  conditions: 'conditions',
+  medication: 'medication',
+  allergies: 'allergies',
+  team: 'careTeam',
+  emergency: 'emergency',
+};
+
 /** One passport section: its records, and add / edit / delete. */
 export function RecordSection({ section, onChanged }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [items, setItems] = useState<{ id: string }[] | null>(null);
   const [editing, setEditing] = useState<{ id: string } | 'new' | null>(null);
 
@@ -45,9 +66,12 @@ export function RecordSection({ section, onChanged }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Text accessibilityRole="header" size="large" bold>
-        {section.title}
-      </Text>
+      <View style={styles.row}>
+        <Icon name={SECTION_ICON[section.id] ?? 'note'} size={24} color={colors.tealText} />
+        <Text accessibilityRole="header" size="large" bold>
+          {section.title}
+        </Text>
+      </View>
       {section.id === 'medication' && (
         <Text size="small" tone="muted">
           {t.medNote}
@@ -80,18 +104,13 @@ export function RecordSection({ section, onChanged }: Props) {
         }
         return (
           <Card key={it.id}>
-            <View style={styles.row}>
-              <Text bold style={styles.grow}>
-                {d.title}
-              </Text>
-              {d.tag && <Tag kind={d.tag === 'Mental' ? 'bonus' : 'kept'} label={d.tag} />}
-            </View>
-            {d.detail && <Text tone="muted">{d.detail}</Text>}
-            <Button
-              variant="secondary"
-              title="Edit"
-              accessibilityLabel={`Edit ${d.title}`}
+            <ListItem
+              icon={SECTION_ICON[section.id]}
+              title={d.title}
+              supporting={d.detail || undefined}
+              trailing={d.tag && <Tag kind={d.tag === 'Mental' ? 'bonus' : 'kept'} label={d.tag} />}
               onPress={() => setEditing(it)}
+              accessibilityLabel={`Edit ${d.title}`}
             />
           </Card>
         );
@@ -114,8 +133,8 @@ export function RecordSection({ section, onChanged }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   wrap: { gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1 },
-});
+}));

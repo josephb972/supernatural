@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { formatDate } from '@/lib/dates';
 import { useRepositories } from '@/lib/repositories';
-import { Button, colors, space, Text } from '@/ui';
+import { Button, space, Text, makeStyles } from '@/ui';
 
 import { passportStrings as t } from './strings';
 
@@ -18,6 +18,7 @@ type Data = {
 
 /** Full-screen, large type, high contrast: hand the phone to a clinician. */
 export function ClinicianScreen({ onClose }: { onClose: () => void }) {
+  const styles = useStyles();
   const repos = useRepositories();
   const [d, setD] = useState<Data | null>(null);
 
@@ -86,6 +87,7 @@ export function ClinicianScreen({ onClose }: { onClose: () => void }) {
 }
 
 function Big({ label, lines }: { label: string; lines: string[] }) {
+  const styles = useStyles();
   return (
     <View accessible accessibilityLabel={`${label}: ${lines.join('. ')}`} style={styles.big}>
       <Text size="large" tone="muted" bold>
@@ -100,8 +102,8 @@ function Big({ label, lines }: { label: string; lines: string[] }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surface },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.surface },
   content: { padding: space.xxl, gap: space.xl },
   big: { gap: space.xs },
-});
+}));

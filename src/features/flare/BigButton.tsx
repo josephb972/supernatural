@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
-import { colors, radius, Text } from '@/ui';
+import { radius, Text, makeStyles } from '@/ui';
 
 /** Flare-mode button: very large, one per row, easy to hit with a thumb on a bad day. */
 export const BIG_TOUCH = 96;
@@ -16,6 +16,7 @@ export function BigButton({
   accessibilityLabel?: string;
   disabled?: boolean;
 }) {
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,11 +33,11 @@ export function BigButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   btn: {
     minHeight: BIG_TOUCH,
     borderRadius: radius.md,
-    backgroundColor: colors.teal,
+    backgroundColor: c.teal,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
@@ -44,4 +45,4 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.5 },
   text: { textAlign: 'center' },
-});
+}));

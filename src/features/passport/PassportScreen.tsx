@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Linking, Switch, TextInput, View } from 'react-native';
 
 import { painStrings } from '@/features/pain/strings';
 import { formatDate } from '@/lib/dates';
@@ -8,7 +8,9 @@ import { useNow, useRepositories } from '@/lib/repositories';
 import {
   Button,
   Card,
-  colors,
+  Screen,
+  Tag,
+  TopAppBar,
   fontFamily,
   fontSize,
   MIN_TOUCH,
@@ -17,6 +19,8 @@ import {
   SegmentedControl,
   space,
   Text,
+  makeStyles,
+  useTheme,
 } from '@/ui';
 
 import { getLockEnabled, getQuestions, saveQuestions, setLockEnabled } from './data';
@@ -35,12 +39,16 @@ type Glance = {
   allergies: string[];
   medication: string[];
   emergency: string | null;
+  emergencyName: string | null;
+  emergencyPhone: string | null;
   rightNow: string | null;
 };
 
 type Props = { onShare: () => void; onClinician: () => void };
 
 export function PassportScreen({ onShare, onClinician }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const repos = useRepositories();
   const now = useNow();
   const auth = useAuth();
@@ -69,6 +77,8 @@ export function PassportScreen({ onShare, onClinician }: Props) {
       dob: profile.dateOfBirth,
       allergies: allergies.map((a) => a.substance),
       medication: meds.filter((m) => m.active).map((m) => m.name),
+      emergencyName: c ? c.name : null,
+      emergencyPhone: c ? c.phone : null,
       emergency: c ? `${c.name}${c.relationship ? ` (${c.relationship})` : ''}, ${c.phone}` : null,
       rightNow: recent
         ? `${recent.regions.map((r) => painStrings.regions[r.region]).join(', ')}, ${recent.strength} of 10 (${painLabel(recent.strength)})`
@@ -125,10 +135,7 @@ export function PassportScreen({ onShare, onClinician }: Props) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} />}>
       <Text tone="muted">{t.subtitle}</Text>
 
       <SegmentedControl<View_>
@@ -141,17 +148,44 @@ export function PassportScreen({ onShare, onClinician }: Props) {
         onChange={setView}
       />
 
-      <Card accessible={false}>
+      <Card accessible={false} tone="hero" container="teal">
         <Text accessibilityRole="header" bold>
           {t.thirty}
         </Text>
         {glance && (
           <>
-            <Fact label={t.name} value={glance.name || t.notAdded} />
+            <Fact label={t.name} value={glance.name || t.notAdded} big />
             <Fact label={t.dob} value={glance.dob ? formatDate(glance.dob) : t.notAdded} />
-            <Fact label={t.allergies} value={glance.allergies.join(', ') || t.noneYet} />
+            <View
+              accessible
+              accessibilityLabel={`${t.allergies}: ${glance.allergies.join(', ') || t.noneYet}`}
+              style={styles.fact}
+            >
+              <Text size="small" tone="muted">
+                {t.allergies}
+              </Text>
+              {glance.allergies.length === 0 ? (
+                <Text bold>{t.noneYet}</Text>
+              ) : (
+                <View style={styles.tags}>
+                  {glance.allergies.map((a) => (
+                    <Tag key={a} kind="shortened" label={a} icon="allergies" />
+                  ))}
+                </View>
+              )}
+            </View>
             <Fact label={t.medication} value={glance.medication.join(', ') || t.noneYet} />
             <Fact label={t.emergency} value={glance.emergency ?? t.notAdded} />
+            {glance.emergencyPhone && (
+              <Button
+                variant="secondary"
+                icon="emergency"
+                title={t.callEmergency(glance.emergencyName ?? '')}
+                onPress={() =>
+                  void Linking.openURL(`tel:${glance.emergencyPhone!.replace(/\s+/g, '')}`)
+                }
+              />
+            )}
             {glance.rightNow && <Fact label={t.rightNow} value={glance.rightNow} />}
           </>
         )}
@@ -169,8 +203,8 @@ export function PassportScreen({ onShare, onClinician }: Props) {
         />
       )}
 
-      <Button title={t.share} onPress={onShare} />
-      <Button variant="secondary" title={t.clinician} onPress={onClinician} />
+      <Button title={t.clinician} icon="passport" onPress={onClinician} />
+      <Button variant="tonal" title={t.share} icon="share" onPress={onShare} />
 
       {view === 'full' && (
         <>
@@ -238,17 +272,20 @@ export function PassportScreen({ onShare, onClinician }: Props) {
           </Text>
         )}
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value, big }: { label: string; value: string; big?: boolean }) {
+  const styles = useStyles();
   return (
     <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.fact}>
       <Text size="small" tone="muted">
         {label}
       </Text>
-      <Text bold>{value}</Text>
+      <Text bold size={big ? 'title' : undefined}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -291,22 +328,23 @@ function AboutForm({ onClose }: { onClose: () => Promise<void> }) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+const useStyles = makeStyles((c) => ({
+  screen: { flex: 1, backgroundColor: c.background },
   content: { padding: space.xxl, gap: space.lg },
   block: { gap: space.md },
   fact: { gap: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
   grow: { flex: 1 },
   input: {
     minHeight: MIN_TOUCH,
     borderWidth: 2,
-    borderColor: colors.controlBorder,
+    borderColor: c.controlBorder,
     borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+    backgroundColor: c.surface,
     paddingHorizontal: space.md,
-    color: colors.ink,
+    color: c.ink,
     fontFamily: fontFamily.regular,
     fontSize: fontSize.body,
   },
-});
+}));

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useCalendar } from '@/lib/calendar/context';
 import { useRepositories } from '@/lib/repositories';
-import { Button, Card, colors, space, Text } from '@/ui';
+import { Button, Card, space, Text, makeStyles, Screen, TopAppBar } from '@/ui';
 
 import { setChoice } from './calendarSync';
 import { calendarStrings as t } from './strings';
@@ -12,6 +12,7 @@ type Outcome = 'allowed' | 'declined' | 'unavailable' | 'error' | null;
 
 /** Shown before the system prompt, so the permission is never a surprise. */
 export function CalendarExplainerScreen({ onDone }: { onDone: () => void }) {
+  const styles = useStyles();
   const repos = useRepositories();
   const port = useCalendar();
   const [outcome, setOutcome] = useState<Outcome>(port ? null : 'unavailable');
@@ -41,10 +42,7 @@ export function CalendarExplainerScreen({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
-      </Text>
+    <Screen header={<TopAppBar title={t.title} />}>
       <Text tone="muted">{t.optional}</Text>
 
       {t.points.map((p) => (
@@ -71,12 +69,10 @@ export function CalendarExplainerScreen({ onDone }: { onDone: () => void }) {
           <Button title={t.done} onPress={onDone} />
         </View>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, gap: space.lg },
+const useStyles = makeStyles((c) => ({
   actions: { gap: space.md },
-});
+}));

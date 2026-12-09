@@ -9,6 +9,8 @@ export default function SettingsRoute() {
     <SettingsScreen
       version={Constants.expoConfig?.version ?? '1.0.0'}
       onOpenFeedback={() => router.push('/feedback')}
+      onOpenReminders={() => router.push('/reminders')}
+      onClose={() => router.back()}
       onErased={() => router.replace('/')}
     />
   );

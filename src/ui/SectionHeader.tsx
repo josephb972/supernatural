@@ -1,14 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 
+import { Icon, type IconName } from './icons';
 import { Text } from './Text';
+import { useTheme } from './theme';
 import { space } from './tokens';
 
-type Props = { title: string; supporting?: string; trailing?: string };
+type Props = { title: string; supporting?: string; trailing?: string; icon?: IconName };
 
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: space.md,
   },
@@ -16,9 +18,11 @@ const styles = StyleSheet.create({
 });
 
 /** Heading above a group of cards or rows. */
-export function SectionHeader({ title, supporting, trailing }: Props) {
+export function SectionHeader({ title, supporting, trailing, icon }: Props) {
+  const { colors } = useTheme();
   return (
     <View style={styles.row}>
+      {icon && <Icon name={icon} size={24} color={colors.tealText} />}
       <View style={styles.grow}>
         <Text variant="title" accessibilityRole="header">
           {title}
