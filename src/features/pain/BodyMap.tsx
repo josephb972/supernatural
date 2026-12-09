@@ -50,6 +50,45 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
     scroller.current?.scrollTo({ x: (width - MAP_WIDTH) / 2, animated: false });
   }, [width]);
 
+  const canvas = (
+    <View style={{ width, height, backgroundColor: colors.background }} testID="body-map-canvas">
+      <Image
+        testID={`body-image-${view}`}
+        source={BODY_IMAGES[view]}
+        style={{ position: 'absolute', top: 0, left: 0, width, height }}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
+      {spots.map((s) => {
+        const on = selected.includes(s.region);
+        // Targets keep their size on screen when zoomed; only the picture and the gaps grow.
+        const w = Math.max(s.w ?? MARKER, MARKER);
+        return (
+          <Pressable
+            key={s.region}
+            testID={`map-${s.region}`}
+            accessibilityRole="checkbox"
+            accessibilityLabel={regionLabel(s.region)}
+            accessibilityState={{ checked: on }}
+            onPress={() => onToggle(s.region, !on)}
+            style={[
+              styles.spot,
+              { left: s.x * zoom - w / 2, top: s.y * zoom - MARKER / 2, width: w },
+            ]}
+          >
+            <View style={[styles.dot, on ? styles.dotOn : styles.dotOff]}>
+              {on && (
+                <Text size="body" bold tone="onTeal">
+                  {strength === null ? '•' : String(strength)}
+                </Text>
+              )}
+            </View>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
   return (
     <View
       style={styles.wrap}
@@ -74,60 +113,25 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
           onPress={() => setStep((n) => Math.min(ZOOM_LEVELS.length - 1, n + 1))}
         />
       </View>
-      {zoom === 1 && (
-        <Text size="small" tone="muted" style={styles.hint}>
-          {t.zoom.hint}
-        </Text>
-      )}
-      <ScrollView
-        ref={scroller}
-        horizontal
-        nestedScrollEnabled
-        scrollEnabled={zoom > 1}
-        showsHorizontalScrollIndicator={zoom > 1}
-        style={styles.scroller}
-        contentContainerStyle={{ width, height }}
-      >
-        <View
-          style={{ width, height, backgroundColor: colors.background }}
-          testID="body-map-canvas"
+      {zoom === 1 ? (
+        <>
+          <Text size="small" tone="muted" style={styles.hint}>
+            {t.zoom.hint}
+          </Text>
+          {/* A plain view at 1x, with no scroll container, so the page scrolls as it did before. */}
+          <View style={styles.scroller}>{canvas}</View>
+        </>
+      ) : (
+        <ScrollView
+          ref={scroller}
+          horizontal
+          showsHorizontalScrollIndicator
+          style={styles.scroller}
+          contentContainerStyle={{ width, height }}
         >
-          <Image
-            testID={`body-image-${view}`}
-            source={BODY_IMAGES[view]}
-            style={{ position: 'absolute', top: 0, left: 0, width, height }}
-            resizeMode="contain"
-            accessibilityIgnoresInvertColors
-          />
-          {spots.map((s) => {
-            const on = selected.includes(s.region);
-            // Targets keep their size on screen when zoomed; only the picture and the gaps grow.
-            const w = Math.max(s.w ?? MARKER, MARKER);
-            return (
-              <Pressable
-                key={s.region}
-                testID={`map-${s.region}`}
-                accessibilityRole="checkbox"
-                accessibilityLabel={regionLabel(s.region)}
-                accessibilityState={{ checked: on }}
-                onPress={() => onToggle(s.region, !on)}
-                style={[
-                  styles.spot,
-                  { left: s.x * zoom - w / 2, top: s.y * zoom - MARKER / 2, width: w },
-                ]}
-              >
-                <View style={[styles.dot, on ? styles.dotOn : styles.dotOff]}>
-                  {on && (
-                    <Text size="body" bold tone="onTeal">
-                      {strength === null ? '•' : String(strength)}
-                    </Text>
-                  )}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-      </ScrollView>
+          {canvas}
+        </ScrollView>
+      )}
     </View>
   );
 }
