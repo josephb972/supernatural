@@ -31,4 +31,23 @@ export const insightStrings = {
   painLine: (time: string, where: string, strength: number, label: string) =>
     `${time}: ${where}, ${strength} of 10 (${label})`,
   back: 'Back',
+  byPlace: {
+    heading: 'Pain by place',
+    intro: 'Every pain you logged in this time range, grouped by where it was.',
+    none: 'No pain logged in this time range.',
+    times: (n: number) => (n === 1 ? 'Logged once' : `Logged ${n} times`),
+    intensity: (avg: number, max: number, label: string) =>
+      `Usually ${avg} of 10, at worst ${max} (${label})`,
+    lasted: (what: string) => `Usually lasted: ${what}`,
+    lastedNone: 'Duration not recorded',
+    ongoing: (n: number) => (n === 1 ? 'Still happening once' : `Still happening ${n} times`),
+    latest: (when: string) => `Latest: ${when}`,
+    show: 'Show each time',
+    hide: 'Hide',
+    showLabel: (place: string) => `Show each time pain was logged in ${place}`,
+    hideLabel: (place: string) => `Hide the entries for ${place}`,
+    entryLine: (when: string, strength: number, label: string, dur: string) =>
+      `${when}: ${strength} of 10 (${label}), ${dur}`,
+    barLabel: (place: string, avg: number) => `${place}, average ${avg} of 10`,
+  },
 } as const;

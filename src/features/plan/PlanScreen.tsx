@@ -30,6 +30,8 @@ type Props = {
   onOpenCheckIn: () => void;
   /** Opens the calendar explainer. */
   onOpenCalendar?: () => void;
+  /** Changes each time the tab is shown, so the plan is rebuilt from the latest check-in. */
+  refreshToken?: number;
 };
 
 const BAR_HEIGHT = 14;
@@ -50,7 +52,7 @@ const TAG_LABEL: Record<TagKind, string> = {
   bonus: 'Bonus',
 };
 
-export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
+export function PlanScreen({ onOpenCheckIn, onOpenCalendar, refreshToken = 0 }: Props) {
   const repos = useRepositories();
   const now = useNow();
   const port = useCalendar();
@@ -93,7 +95,7 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [repos, today, port]);
+  }, [repos, today, port, refreshToken]);
 
   if (failed) {
     return (

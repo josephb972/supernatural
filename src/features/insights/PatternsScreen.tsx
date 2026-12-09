@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet } from 'react-native';
 
-import type { DayString } from '@/db/models';
+import type { DayString, PainEntry } from '@/db/models';
 import { addDays } from '@/lib/dates';
 import { useRepositories, useToday } from '@/lib/repositories';
 import { Button, Card, colors, SegmentedControl, space, Text } from '@/ui';
 
 import { MoodStrip } from './MoodStrip';
+import { PainByPlace } from './PainByPlace';
 import { PainEnergyChart } from './PainEnergyChart';
 import { computeInsights, type Insight } from './rules';
 import { buildSeries, RANGE_DAYS, RANGE_LABEL, type Point, type Range } from './series';
@@ -14,14 +15,16 @@ import { insightStrings as t } from './strings';
 
 const RANGES = (['7d', '30d', '90d'] as const).map((r) => ({ value: r, label: RANGE_LABEL[r] }));
 
-type Loaded = { points: Point[]; insights: Insight[]; hasData: boolean };
+type Loaded = { points: Point[]; insights: Insight[]; hasData: boolean; pain: PainEntry[] };
 
 type Props = {
   /** Opens the entries behind an insight. */
   onOpenEvidence: (insight: Pick<Insight, 'title' | 'days'>) => void;
+  /** Changes each time the tab is shown, so the data is read again. */
+  refreshToken?: number;
 };
 
-export function PatternsScreen({ onOpenEvidence }: Props) {
+export function PatternsScreen({ onOpenEvidence, refreshToken = 0 }: Props) {
   const repos = useRepositories();
   const today = useToday();
   const [range, setRange] = useState<Range>('7d');
@@ -40,6 +43,7 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
         points: buildSeries(aggregates, today, r),
         insights: computeInsights({ aggregates, pain, plans }),
         hasData: aggregates.length > 0,
+        pain,
       } satisfies Loaded;
     },
     [repos, today],
@@ -60,7 +64,7 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [load, range]);
+  }, [load, range, refreshToken]);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -113,6 +117,8 @@ export function PatternsScreen({ onOpenEvidence }: Props) {
           </Card>
         </>
       )}
+
+      {data && <PainByPlace entries={data.pain} />}
 
       {data && (
         <>

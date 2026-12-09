@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { useCalendar } from '@/lib/calendar/context';
 import { useFiles } from '@/lib/platform/context';
 import { useNow, useRepositories } from '@/lib/repositories';
-import { Button, Card, colors, space, Text } from '@/ui';
+import { isFlareActive } from '@/features/flare/store';
+import { setFlareMode } from '@/features/flare/mode';
+import { Button, Card, colors, MIN_TOUCH, space, Text } from '@/ui';
 
 import { useNotifications } from '../reminders/context';
 import {
@@ -35,6 +37,31 @@ export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [confirmErase, setConfirmErase] = useState(false);
+  const [flare, setFlare] = useState(false);
+  const [flareError, setFlareError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    isFlareActive(repos)
+      .then((on) => {
+        if (!cancelled) setFlare(on);
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, [repos]);
+
+  async function toggleFlare(on: boolean) {
+    setFlare(on);
+    setFlareError(false);
+    try {
+      await setFlareMode(repos, notifications, now(), on);
+    } catch {
+      setFlare(!on);
+      setFlareError(true);
+    }
+  }
 
   async function run(fn: () => Promise<Msg>) {
     if (busy) return;
@@ -110,6 +137,31 @@ export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
       <Text accessibilityRole="header" size="title" bold>
         {t.title}
       </Text>
+
+      <Card>
+        <Text accessibilityRole="header" bold>
+          {t.flare.heading}
+        </Text>
+        <Text>{t.flare.body}</Text>
+        <View style={styles.switchRow}>
+          <Text bold style={styles.grow}>
+            {t.flare.label}
+          </Text>
+          <Switch
+            accessibilityRole="switch"
+            accessibilityLabel={t.flare.label}
+            value={flare}
+            onValueChange={(v) => void toggleFlare(v)}
+            trackColor={{ false: colors.controlBorder, true: colors.teal }}
+            thumbColor={colors.surface}
+          />
+        </View>
+        {flareError && (
+          <Text accessibilityRole="alert" tone="severe" bold>
+            {t.flare.error}
+          </Text>
+        )}
+      </Card>
 
       <Card>
         <Text accessibilityRole="header" bold>
@@ -214,4 +266,6 @@ export function SettingsScreen({ version, onOpenFeedback, onErased }: Props) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: space.xxl, gap: space.lg },
+  switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
+  grow: { flex: 1 },
 });

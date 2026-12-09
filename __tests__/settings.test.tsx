@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AppState, Text } from 'react-native';
 
 import { createTestRepos } from '@/db/testing/nodeSqlite';
+import { isFlareActive } from '@/features/flare/store';
 import { PrivacyCover } from '@/features/privacy/PrivacyCover';
 import { NotificationProvider } from '@/features/reminders';
 import { fakeNotifications } from '@/features/reminders/testing';
@@ -64,6 +65,16 @@ describe('SettingsScreen', () => {
     expect(screen.getByText(/no analytics and no tracking/)).toBeTruthy();
     expect(screen.getByText(/not a medical device/)).toBeTruthy();
     expect(screen.getByText('Lumen version 1.2.3')).toBeTruthy();
+  });
+
+  it('has the Flare mode switch, which saves and turns off again', async () => {
+    const { repos } = await open();
+    const sw = await screen.findByRole('switch', { name: 'Flare mode' });
+    expect(sw.props.value).toBe(false);
+    await fireEvent(sw, 'valueChange', true);
+    await waitFor(async () => expect(await isFlareActive(repos)).toBe(true));
+    await fireEvent(screen.getByRole('switch', { name: 'Flare mode' }), 'valueChange', false);
+    await waitFor(async () => expect(await isFlareActive(repos)).toBe(false));
   });
 
   it('exports one JSON file, warns it is not encrypted, and deletes the temp file afterwards', async () => {
