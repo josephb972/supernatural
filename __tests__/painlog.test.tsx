@@ -23,6 +23,8 @@ async function setup(
   return { repos, onClose };
 }
 
+const openDetails = () => fireEvent.press(screen.getByRole('button', { name: 'Add details' }));
+
 const mapSpot = (r: string) => screen.getByTestId(`map-${r}`, { hidden: true });
 
 describe('PainLogScreen', () => {
@@ -109,6 +111,7 @@ describe('PainLogScreen', () => {
 
   it('saves every optional field when given', async () => {
     const { repos, onClose } = await setup();
+    await openDetails();
     await fireEvent.press(mapSpot('hand_left'));
     for (let i = 0; i < 4; i++) {
       await fireEvent.press(screen.getByRole('button', { name: 'Increase pain strength' }));
@@ -140,6 +143,7 @@ describe('PainLogScreen', () => {
 
   it('duration chips are exclusive and can be cleared', async () => {
     await setup();
+    await openDetails();
     await fireEvent.press(screen.getByRole('checkbox', { name: 'All day' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Just now' }));
     expect(screen.getByRole('checkbox', { name: 'All day' }).props.accessibilityState.checked).toBe(
@@ -156,6 +160,7 @@ describe('PainLogScreen', () => {
 
   it('lets her change when it happened', async () => {
     const { repos, onClose } = await setup();
+    await openDetails();
     await fireEvent.press(screen.getByRole('button', { name: 'Change time' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: '1 hour ago' }));
     await fireEvent.press(mapSpot('head'));
@@ -192,6 +197,7 @@ describe('PainLogScreen', () => {
         'Same as last time: Right shoulder, 7 of 10 (Severe)',
       );
       await fireEvent.press(btn);
+      await openDetails();
       expect(screen.getByText('Right shoulder')).toBeTruthy();
       expect(
         screen.getByRole('checkbox', { name: 'Burning' }).props.accessibilityState.checked,
@@ -247,6 +253,7 @@ describe('PainLogScreen', () => {
       });
       expect(screen.queryByTestId('crisis-notice')).toBeNull();
       await fireEvent.press(mapSpot('head'));
+      await openDetails();
       await fireEvent.press(screen.getByRole('button', { name: 'Increase pain strength' }));
       await fireEvent.changeText(screen.getByLabelText('Note'), 'I want to end my life');
       expect(await screen.findByTestId('crisis-notice')).toBeTruthy();
@@ -267,6 +274,7 @@ describe('PainLogScreen', () => {
 
     it('falls back to 112 and a helpline directory when the country is unknown', async () => {
       await setup();
+      await openDetails();
       await fireEvent.changeText(screen.getByLabelText('Note'), 'thinking about suicide');
       expect(await screen.findByRole('button', { name: 'Call 112' })).toBeTruthy();
       expect(screen.getByText(/findahelpline\.com/)).toBeTruthy();
@@ -274,9 +282,33 @@ describe('PainLogScreen', () => {
 
     it('stays quiet for ordinary notes', async () => {
       await setup();
+      await openDetails();
       await fireEvent.changeText(screen.getByLabelText('Note'), 'my back is killing me');
       expect(screen.queryByTestId('crisis-notice')).toBeNull();
     });
+  });
+
+  it('keeps details collapsed by default and Save reachable without opening them', async () => {
+    await setup();
+    const toggle = screen.getByRole('button', { name: 'Add details' });
+    expect(toggle.props.accessibilityState.expanded).toBe(false);
+    expect(screen.queryByLabelText('Note')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Save entry' })).toBeTruthy();
+    await fireEvent.press(toggle);
+    expect(
+      screen.getByRole('button', { name: 'Hide details' }).props.accessibilityState.expanded,
+    ).toBe(true);
+    expect(screen.getByLabelText('Note')).toBeTruthy();
+  });
+
+  it('opens the details at once for the Mood quick log', async () => {
+    const { repos } = await createTestRepos();
+    await render(
+      <RepositoriesProvider repos={repos} now={() => NOW}>
+        <PainLogScreen onClose={jest.fn()} detailsOpen />
+      </RepositoriesProvider>,
+    );
+    expect(await screen.findByLabelText('Mind', { exact: true })).toBeTruthy();
   });
 
   it('uses no guilt wording', async () => {
@@ -289,13 +321,14 @@ describe('PainLogScreen', () => {
   describe('accessibility', () => {
     it('has headed sections in the order the brief asks for', async () => {
       await setup();
+      await openDetails();
       const headings = screen.getAllByRole('header').map((h) => h.props.children ?? '');
       expect(headings.flat()).toEqual([
         'Log pain',
-        'When',
         'Where does it hurt?',
-        'What does it feel like?',
         'How strong is it?',
+        'When',
+        'What does it feel like?',
         'How long has it lasted?',
         'What might be behind it?',
         'How is your mind right now?',
@@ -305,12 +338,14 @@ describe('PainLogScreen', () => {
 
     it('keeps the save button after the note and last in tab order before Close', async () => {
       await setup();
+      await openDetails();
       const labels = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
       expect(labels.slice(-3)).toEqual(['Speak', 'Save entry', 'Close']);
     });
 
     it('labels every control and hides the map from screen readers', async () => {
       await setup();
+      await openDetails();
       expect(screen.getByLabelText('Note')).toBeTruthy();
       expect(screen.getByRole('switch', { name: 'Still happening now' })).toBeTruthy();
       expect(screen.getByRole('adjustable', { name: 'Pain strength' })).toBeTruthy();

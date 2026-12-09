@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Ellipse, Rect } from 'react-native-svg';
 
 import type { BodyRegion } from '@/db/models';
-import { colors, space, Text } from '@/ui';
+import { makeStyles, space, Text, useTheme } from '@/ui';
 
 import {
   MAP_HEIGHT,
@@ -28,6 +28,7 @@ type Props = {
  * reading every region twice.
  */
 export function BodyMap({ view, selected, strength, onToggle }: Props) {
+  const styles = useStyles();
   const spots = spotsFor(view);
   return (
     <View
@@ -66,10 +67,15 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
 
 const DOT = 34;
 
+const local = StyleSheet.create({
+  fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+});
+
 function Silhouette() {
+  const { colors } = useTheme();
   const common = { fill: colors.keptSoft, stroke: colors.border, strokeWidth: 2 };
   return (
-    <Svg width={MAP_WIDTH} height={MAP_HEIGHT} style={StyleSheet.absoluteFill}>
+    <Svg width={MAP_WIDTH} height={MAP_HEIGHT} style={local.fill}>
       {SILHOUETTE.map((s, i) =>
         s.kind === 'circle' ? (
           <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...common} />
@@ -83,7 +89,7 @@ function Silhouette() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => ({
   map: {
     width: MAP_WIDTH,
     height: MAP_HEIGHT,
@@ -99,6 +105,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dotOff: { backgroundColor: colors.surface, borderColor: colors.controlBorder },
-  dotOn: { backgroundColor: colors.teal, borderColor: colors.tealDeep },
-});
+  dotOff: { backgroundColor: c.surface, borderColor: c.controlBorder },
+  dotOn: { backgroundColor: c.teal, borderColor: c.tealDeep },
+}));

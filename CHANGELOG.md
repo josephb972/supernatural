@@ -5,6 +5,7 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ## [Unreleased] 1.0.0 (first release, not yet submitted)
 
 ### Added
+- Pain log with a sticky Save bar and a collapsible "Add details" section.
 - Plan as a day timeline with a Now marker, Done checkboxes, collapsible "Moved, not lost" and an Add sheet.
 - Morning check-in (energy, body, mind) that picks a Rest, Gentle, Steady, Good or Full day.
 - Pain log in under 30 seconds: body map or list, quick Mild / Moderate / Severe, "Same as last time", notes, calm crisis support if a note mentions self-harm.

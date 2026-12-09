@@ -242,11 +242,12 @@ describe('screens in other states', () => {
     expect(auditScreen()).toEqual([]);
   });
 
-  it('Pain log with the region list and time options open', async () => {
+  it('Pain log with the region list, details and time options open', async () => {
     await show(() => <PainLogScreen onClose={noop} />);
     await fireEvent.press(
       await screen.findByRole('button', { name: 'Choose from a list instead' }),
     );
+    await fireEvent.press(screen.getByRole('button', { name: 'Add details' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Change time' }));
     expect(auditScreen()).toEqual([]);
   });

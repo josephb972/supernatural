@@ -27,6 +27,11 @@ export const painStrings = {
     selected: (labels: string[]) => (labels.length ? labels.join(', ') : 'Nothing chosen yet'),
     leftNote: 'Left and right are your own left and right.',
   },
+  details: {
+    show: 'Add details',
+    hide: 'Hide details',
+    hint: 'When it felt, what it felt like, how long, triggers, mind and a note. All optional.',
+  },
   feel: { heading: 'What does it feel like?' },
   strength: {
     heading: 'How strong is it?',
