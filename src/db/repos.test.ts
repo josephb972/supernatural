@@ -107,6 +107,35 @@ describe('pain entries', () => {
     });
   });
 
+  it('saves finer regions and still reads entries that use the older broad ones', async () => {
+    const { repos } = await createTestRepos();
+    const finer = await repos.painEntries.create(
+      minimal({
+        regions: [
+          { region: 'forearm_left', strength: null },
+          { region: 'calf_right', strength: 4 },
+          { region: 'pelvis', strength: null },
+        ],
+      }),
+    );
+    expect(finer.regions.map((r) => r.region)).toEqual(['calf_right', 'forearm_left', 'pelvis']);
+    // An entry made before the finer regions existed uses the broad codes and must stay valid.
+    const older = await repos.painEntries.create(
+      minimal({
+        regions: [
+          { region: 'arm_left', strength: 5 },
+          { region: 'chest', strength: null },
+        ],
+      }),
+    );
+    expect(older.regions.map((r) => r.region)).toEqual(['arm_left', 'chest']);
+    await expect(
+      repos.painEntries.create(
+        minimal({ regions: [{ region: 'elbow_up' as never, strength: null }] }),
+      ),
+    ).rejects.toThrow();
+  });
+
   it('saves a full entry and sorts child lists', async () => {
     const { repos } = await createTestRepos();
     const e = await repos.painEntries.create(

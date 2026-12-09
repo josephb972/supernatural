@@ -52,7 +52,7 @@ function silhouette(): string {
 
 /** Both figures show counts as numbers in circles, so they read in black and white. */
 function painMap(s: Summary): string {
-  const counts = new Map(s.pain.regions.map((r) => [r.region, r.count]));
+  const counts = new Map(s.pain.outline.map((r) => [r.region, r.count]));
   const back = new Set<string>(BACK_ONLY_REGIONS);
   const fig = (view: BodyView, title: string) => {
     const dots = outlineSpotsFor(view)

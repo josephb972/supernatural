@@ -103,19 +103,30 @@ describe('PainLogScreen', () => {
     expect(back.props.accessibilityIgnoresInvertColors).toBe(true);
   });
 
+  it('has finer regions on the map: forearm on the front, calf and back of thigh on the back', async () => {
+    await setup();
+    expect(mapSpot('forearm_left')).toBeTruthy();
+    expect(mapSpot('elbow_right')).toBeTruthy();
+    expect(screen.queryByTestId('map-arm_left', { hidden: true })).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Back' }));
+    expect(mapSpot('calf_left')).toBeTruthy();
+    expect(mapSpot('hamstring_right')).toBeTruthy();
+    expect(mapSpot('buttock_left')).toBeTruthy();
+  });
+
   it('offers a list of regions as a non-visual alternative to the map', async () => {
     const { repos, onClose } = await setup();
     // The map is hidden from screen readers, the list is not.
     expect(screen.queryByTestId('map-neck')).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Choose from a list instead' }));
-    await fireEvent.press(screen.getByRole('checkbox', { name: 'Left lower leg' }));
+    await fireEvent.press(screen.getByRole('checkbox', { name: 'Left calf' }));
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Lower back' }));
-    expect(screen.getByText('Left lower leg, Lower back')).toBeTruthy();
+    expect(screen.getByText('Left calf, Lower back')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Increase pain strength' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Save entry' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     const e = await repos.painEntries.latest();
-    expect(e!.regions.map((r) => r.region).sort()).toEqual(['leg_left', 'lower_back']);
+    expect(e!.regions.map((r) => r.region).sort()).toEqual(['calf_left', 'lower_back']);
   });
 
   it('saves every optional field when given', async () => {

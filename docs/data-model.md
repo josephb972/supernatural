@@ -11,7 +11,7 @@ Storage: SQLite on device via `expo-sqlite`, behind a typed repository layer (`s
 - **Store only what a feature needs.** Every column has a stated reason (tables below).
 - **Never lose data.** The plan engine moves items, it never deletes them: a moved item keeps its origin so it can be shown and undone. The app has no per-item hard delete for plan items; only "erase all my data".
 - **Exportable.** Plain tables, TEXT ids, no engine-specific types, so one JSON file can round-trip everything (Prompt 2.2).
-- **Validate in TypeScript, constrain lightly in SQL.** SQL `CHECK`s cover numeric ranges only. Vocabularies (pain types, triggers, regions) are TypeScript unions, so adding "Nausea" later needs no migration.
+- **Validate in TypeScript, constrain lightly in SQL.** SQL `CHECK`s cover numeric ranges only. Vocabularies (pain types, triggers, regions) are TypeScript unions, so adding "Nausea" later needs no migration. Region codes are only ever added: the finer regions (upper arm, elbow, forearm, buttock, back of thigh, shin, calf, left/right chest, pelvis) were added without a migration, and the broad first-version codes (`arm_*`, `leg_*`, `chest`) stay valid for old entries and exports but are no longer offered in the map or list (`LEGACY_REGIONS` in `src/db/models.ts`).
 
 ## Conventions
 

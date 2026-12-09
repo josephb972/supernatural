@@ -16,6 +16,7 @@ import type {
   PainTrigger,
   Profile,
 } from '@/db/models';
+import { outlineRegion } from '@/db/models';
 import { painStrings } from '@/features/pain/strings';
 import { computeInsights } from '@/features/insights/rules';
 import { buildSeries, type Point } from '@/features/insights/series';
@@ -77,6 +78,8 @@ export interface Summary {
     highest: number | null;
     regions: RegionCount[];
     mostAffected: RegionCount[];
+    /** Counts on the broad regions only, for the simple outline in the PDF (finer ones fold in). */
+    outline: RegionCount[];
   };
   series: Point[];
   patterns: string[];
@@ -106,6 +109,24 @@ export function buildSummary(d: SummaryData): Summary {
   const regions: RegionCount[] = [...byRegion]
     .map(([region, v]) => ({ region, label: painStrings.regions[region], ...v }))
     .sort((a, b) => b.count - a.count || b.max - a.max || a.region.localeCompare(b.region));
+  // Each entry counts once per broad region, even if it names several finer ones inside it.
+  const byOutline = new Map<BodyRegion, { count: number; max: number }>();
+  for (const e of d.pain) {
+    const perEntry = new Map<BodyRegion, number>();
+    for (const r of e.regions) {
+      const key = outlineRegion(r.region);
+      perEntry.set(key, Math.max(perEntry.get(key) ?? 0, r.strength ?? e.strength));
+    }
+    for (const [region, max] of perEntry) {
+      const cur = byOutline.get(region) ?? { count: 0, max: 0 };
+      byOutline.set(region, { count: cur.count + 1, max: Math.max(cur.max, max) });
+    }
+  }
+  const outline: RegionCount[] = [...byOutline].map(([region, v]) => ({
+    region,
+    label: painStrings.regions[region],
+    ...v,
+  }));
   const highest = d.pain.length ? Math.max(...d.pain.map((e) => e.strength)) : null;
   const painDays = new Set(d.pain.map((e) => e.day)).size;
 
@@ -152,6 +173,7 @@ export function buildSummary(d: SummaryData): Summary {
       highest,
       regions,
       mostAffected: regions.slice(0, LIMITS.regions),
+      outline,
     },
     series: buildSeries(d.aggregates, d.today, '30d'),
     patterns: patterns.slice(0, LIMITS.patterns),

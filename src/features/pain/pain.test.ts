@@ -1,6 +1,6 @@
 import type { PainEntry } from '@/db/models';
 
-import { BODY_REGIONS } from '@/db/models';
+import { BODY_REGIONS, LEGACY_REGIONS, OFFERED_REGIONS, outlineRegion } from '@/db/models';
 
 import {
   outlineSpotsFor,
@@ -10,6 +10,7 @@ import {
   MAP_WIDTH,
   type BodyView,
 } from './bodyMapLayout';
+import { painStrings as t } from './strings';
 import {
   describeEntry,
   emptyForm,
@@ -107,7 +108,7 @@ describe('quick-repeat', () => {
   });
 
   it('describes the entry in one line', () => {
-    expect(describeEntry(entry)).toBe('Right shoulder, Right hand, 7 of 10 (Severe)');
+    expect(describeEntry(entry)).toBe('Right shoulder, Right hand or wrist, 7 of 10 (Severe)');
   });
 });
 
@@ -134,9 +135,10 @@ describe('helpers', () => {
 });
 
 describe.each([
-  ['body drawings', spotsFor],
-  ['PDF outline', outlineSpotsFor],
-])('body map layout: %s', (_name, spotsFor) => {
+  ['body drawings', spotsFor, [...OFFERED_REGIONS]],
+  // The simple PDF outline only has the broad regions; finer ones fold into them.
+  ['PDF outline', outlineSpotsFor, BODY_REGIONS.filter((r) => outlineRegion(r) === r)],
+])('body map layout: %s', (_name, spotsFor, expected) => {
   it.each<BodyView>(['front', 'back'])('%s view', (view) => {
     const spots = spotsFor(view);
     const regions = spots.map((s) => s.region);
@@ -144,7 +146,7 @@ describe.each([
 
     // Every region is reachable on at least one side.
     const all = new Set([...spotsFor('front'), ...spotsFor('back')].map((s) => s.region));
-    expect([...all].sort()).toEqual([...BODY_REGIONS].sort());
+    expect([...all].sort()).toEqual([...expected].sort());
 
     for (const s of spots) {
       const w = Math.max(s.w ?? MARKER, MARKER);
@@ -172,5 +174,43 @@ describe.each([
     const x = (v: BodyView) => spotsFor(v).find((s) => s.region === 'shoulder_left')!.x;
     expect(x('front')).toBeGreaterThan(MAP_WIDTH / 2);
     expect(x('back')).toBeLessThan(MAP_WIDTH / 2);
+  });
+});
+
+describe('body regions', () => {
+  it('keeps every broad region from the first version valid, so old entries and exports still load', () => {
+    for (const r of LEGACY_REGIONS) expect(BODY_REGIONS).toContain(r);
+    for (const r of ['arm_left', 'leg_right', 'chest', 'hand_left', 'hip_right']) {
+      expect(BODY_REGIONS).toContain(r);
+    }
+  });
+
+  it('has a label for every region, including the older ones', () => {
+    for (const r of BODY_REGIONS) expect(t.regions[r].length).toBeGreaterThan(0);
+  });
+
+  it('offers the finer regions and not the broad ones they replace', () => {
+    for (const r of ['forearm_left', 'elbow_right', 'calf_left', 'hamstring_right', 'pelvis']) {
+      expect(OFFERED_REGIONS).toContain(r);
+    }
+    for (const r of LEGACY_REGIONS) expect(OFFERED_REGIONS).not.toContain(r);
+  });
+
+  it('lists every offered region once, in the grouped list', () => {
+    const listed = t.regionGroups.flatMap((g) => g.regions);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual([...OFFERED_REGIONS].sort());
+  });
+
+  it('folds finer regions into the broad ones the PDF outline has', () => {
+    expect(outlineRegion('forearm_left')).toBe('arm_left');
+    expect(outlineRegion('calf_right')).toBe('leg_right');
+    expect(outlineRegion('chest_left')).toBe('chest');
+    expect(outlineRegion('pelvis')).toBe('abdomen');
+    expect(outlineRegion('neck')).toBe('neck');
+    const outline = new Set(
+      [...outlineSpotsFor('front'), ...outlineSpotsFor('back')].map((s) => s.region),
+    );
+    for (const r of BODY_REGIONS) expect(outline.has(outlineRegion(r))).toBe(true);
   });
 });

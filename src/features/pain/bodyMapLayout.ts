@@ -21,13 +21,11 @@ const CX = MAP_WIDTH / 2;
 const L = 80; // person's side offsets from the centre line
 const OUT = 112;
 
-type SidedPart = 'shoulder' | 'arm' | 'hand' | 'hip' | 'thigh' | 'knee' | 'leg' | 'ankle' | 'foot';
-
 /**
  * Left/right are the person's own. Seen from the front, their left is on the viewer's right;
  * seen from the back, their left is on the viewer's left.
  */
-function sided(part: SidedPart, view: BodyView, y: number, dx: number): Spot[] {
+function sided(part: string, view: BodyView, y: number, dx: number): Spot[] {
   const leftX = view === 'front' ? CX + dx : CX - dx;
   const rightX = view === 'front' ? CX - dx : CX + dx;
   return [
@@ -68,33 +66,57 @@ export function outlineSpotsFor(view: BodyView): Spot[] {
       ];
 }
 
+/** A part that comes as a left and a right region, e.g. `knee` is `knee_left` and `knee_right`. */
+type ImagePart =
+  | 'shoulder'
+  | 'upper_arm'
+  | 'elbow'
+  | 'forearm'
+  | 'hand'
+  | 'chest'
+  | 'hip'
+  | 'buttock'
+  | 'thigh'
+  | 'hamstring'
+  | 'knee'
+  | 'shin'
+  | 'calf'
+  | 'ankle'
+  | 'foot';
+
 /**
  * Positions on the neutral body drawings (`assets/body/neutral-front.webp` and `neutral-back.webp`).
  * Both drawings are cropped to the same 300 x 612 map, so these numbers are measured on the
  * pictures themselves. Each part is [y, distance from the centre line]. The front and back
  * drawings differ (thighs sit closer together from behind), so they have their own tables.
- * If the artwork is ever redrawn, re-measure these and nothing else needs to change.
+ * A test checks that no two 48 dp targets overlap. If the artwork is ever redrawn, re-measure
+ * these and nothing else needs to change.
  */
-const IMAGE_PARTS: Record<BodyView, Record<SidedPart, readonly [number, number]>> = {
+const IMAGE_PARTS: Record<BodyView, Partial<Record<ImagePart, readonly [number, number]>>> = {
   front: {
-    shoulder: [140, 68],
-    arm: [215, 74],
-    hand: [322, 92],
-    hip: [282, 38],
+    shoulder: [136, 68],
+    chest: [184, 30],
+    upper_arm: [186, 80],
+    elbow: [236, 86],
+    forearm: [288, 98],
+    hand: [336, 96],
+    hip: [284, 48],
     thigh: [348, 37],
     knee: [420, 38],
-    leg: [478, 34],
+    shin: [478, 34],
     ankle: [540, 27],
     foot: [588, 35],
   },
   back: {
-    shoulder: [140, 68],
-    arm: [210, 72],
-    hand: [322, 92],
-    hip: [292, 40],
-    thigh: [372, 27],
+    shoulder: [136, 68],
+    upper_arm: [190, 78],
+    elbow: [240, 84],
+    forearm: [288, 94],
+    hand: [336, 94],
+    buttock: [292, 40],
+    hamstring: [372, 27],
     knee: [437, 27],
-    leg: [490, 30],
+    calf: [490, 30],
     ankle: [540, 26],
     foot: [588, 36],
   },
@@ -103,22 +125,23 @@ const IMAGE_PARTS: Record<BodyView, Record<SidedPart, readonly [number, number]>
 /** Tap targets on the body drawings. Left/right are the person's own, as in `sided`. */
 export function spotsFor(view: BodyView): Spot[] {
   const parts = IMAGE_PARTS[view];
-  const pairs = (Object.keys(parts) as SidedPart[]).flatMap((part) =>
-    sided(part, view, parts[part][0], parts[part][1]),
-  );
+  const pairs = (Object.keys(parts) as ImagePart[]).flatMap((part) => {
+    const [y, dx] = parts[part]!;
+    return sided(part, view, y, dx);
+  });
   return view === 'front'
     ? [
         { region: 'head', x: CX, y: 32 },
         { region: 'jaw', x: CX, y: 80 },
         { region: 'neck', x: CX, y: 128 },
-        { region: 'chest', x: CX, y: 178, w: 84 },
         { region: 'abdomen', x: CX, y: 232, w: 84 },
+        { region: 'pelvis', x: CX, y: 284 },
         ...pairs,
       ]
     : [
         { region: 'head', x: CX, y: 32 },
         { region: 'neck', x: CX, y: 100 },
-        { region: 'upper_back', x: CX, y: 178, w: 84 },
+        { region: 'upper_back', x: CX, y: 186, w: 84 },
         { region: 'lower_back', x: CX, y: 240, w: 84 },
         ...pairs,
       ];

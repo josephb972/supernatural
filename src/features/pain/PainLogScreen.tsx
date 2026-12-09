@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import {
-  BODY_REGIONS,
+  OFFERED_REGIONS,
   DURATION_KINDS,
   PAIN_TRIGGERS,
   PAIN_TYPES,
@@ -58,6 +58,12 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
   const [last, setLast] = useState<PainEntry | null>(null);
   const [view, setView] = useState<BodyView>('front');
   const [showList, setShowList] = useState(false);
+  // Regions from older entries are no longer offered, but if one is selected (for example via
+  // "Same as last time") it stays visible and can be switched off.
+  const earlier = form.regions.filter((r) => !OFFERED_REGIONS.includes(r));
+  const regionGroups = earlier.length
+    ? [...t.regionGroups, { title: t.earlierRegions, regions: earlier }]
+    : t.regionGroups;
   const [changingTime, setChangingTime] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -199,14 +205,23 @@ export function PainLogScreen({ onClose, simple = false }: Props) {
           onPress={() => setShowList((v) => !v)}
         />
         {showList && (
-          <View style={styles.wrap}>
-            {BODY_REGIONS.map((r) => (
-              <Chip
-                key={r}
-                label={regionLabel(r)}
-                selected={form.regions.includes(r)}
-                onToggle={(on) => toggleRegion(r, on)}
-              />
+          <View style={styles.groups}>
+            {regionGroups.map((g) => (
+              <View key={g.title} style={styles.group}>
+                <Text bold accessibilityRole="header">
+                  {g.title}
+                </Text>
+                <View style={styles.wrap}>
+                  {g.regions.map((r) => (
+                    <Chip
+                      key={r}
+                      label={regionLabel(r)}
+                      selected={form.regions.includes(r)}
+                      onToggle={(on) => toggleRegion(r, on)}
+                    />
+                  ))}
+                </View>
+              </View>
             ))}
           </View>
         )}
@@ -376,6 +391,8 @@ const styles = StyleSheet.create({
   content: { padding: space.xxl, gap: space.xl },
   section: { gap: space.md },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  groups: { gap: space.lg },
+  group: { gap: space.sm },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
   grow: { flex: 1 },

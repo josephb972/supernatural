@@ -114,6 +114,30 @@ describe('buildSummary', () => {
     expect(s.pain.regions[0]).toMatchObject({ label: 'Neck', max: 7 });
   });
 
+  it('folds finer regions into the broad outline once per entry', () => {
+    const fine = buildSummary(
+      data({
+        pain: [
+          entry(1, {
+            regions: [
+              { region: 'forearm_left', strength: 8 },
+              { region: 'elbow_left', strength: null },
+            ],
+          }),
+          entry(2, { regions: [{ region: 'upper_arm_left', strength: null }], strength: 3 }),
+        ],
+      }),
+    );
+    expect(fine.pain.regions.map((r) => [r.region, r.count]).sort()).toEqual([
+      ['elbow_left', 1],
+      ['forearm_left', 1],
+      ['upper_arm_left', 1],
+    ]);
+    expect(fine.pain.outline).toEqual([
+      { region: 'arm_left', label: 'Left arm', count: 2, max: 8 },
+    ]);
+  });
+
   it('gives up to 3 patterns: facts about her entries, no causes', () => {
     expect(s.patterns).toEqual([
       'Pain was logged on 3 of the last 30 days; the highest was 8 out of 10.',

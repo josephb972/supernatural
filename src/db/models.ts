@@ -32,7 +32,11 @@ export const DURATION_KINDS = [
 ] as const;
 export type DurationKind = (typeof DURATION_KINDS)[number];
 
-/** Body regions are `<part>_<side>` or `<part>` codes; the body map and list share this vocabulary. */
+/**
+ * Body regions are `<part>_<side>` or `<part>` codes; the body map and list share this vocabulary.
+ * Codes are only ever added, never renamed or removed, so entries and exports made by older
+ * versions stay valid (see LEGACY_REGIONS). Left and right are the person's own.
+ */
 export const BODY_REGIONS = [
   'head',
   'neck',
@@ -59,8 +63,71 @@ export const BODY_REGIONS = [
   'ankle_right',
   'foot_left',
   'foot_right',
+  // Finer regions (added after the first version).
+  'chest_left',
+  'chest_right',
+  'pelvis',
+  'upper_arm_left',
+  'upper_arm_right',
+  'elbow_left',
+  'elbow_right',
+  'forearm_left',
+  'forearm_right',
+  'buttock_left',
+  'buttock_right',
+  'hamstring_left',
+  'hamstring_right',
+  'shin_left',
+  'shin_right',
+  'calf_left',
+  'calf_right',
 ] as const;
 export type BodyRegion = (typeof BODY_REGIONS)[number];
+
+/**
+ * Broad regions from the first version. Old entries still use them, so they stay valid and keep
+ * their labels, but the map and the list no longer offer them: the finer regions replace them.
+ */
+export const LEGACY_REGIONS = [
+  'chest',
+  'arm_left',
+  'arm_right',
+  'leg_left',
+  'leg_right',
+] as const satisfies readonly BodyRegion[];
+
+/** The regions the map and list offer today. */
+export const OFFERED_REGIONS: readonly BodyRegion[] = BODY_REGIONS.filter(
+  (r) => !(LEGACY_REGIONS as readonly BodyRegion[]).includes(r),
+);
+
+/**
+ * Where a finer region counts on the simple outline in the one-page PDF, which only has the
+ * broad regions. Anything not listed counts as itself.
+ */
+const OUTLINE_PARENT: Partial<Record<BodyRegion, BodyRegion>> = {
+  chest_left: 'chest',
+  chest_right: 'chest',
+  pelvis: 'abdomen',
+  upper_arm_left: 'arm_left',
+  elbow_left: 'arm_left',
+  forearm_left: 'arm_left',
+  upper_arm_right: 'arm_right',
+  elbow_right: 'arm_right',
+  forearm_right: 'arm_right',
+  buttock_left: 'hip_left',
+  buttock_right: 'hip_right',
+  hamstring_left: 'thigh_left',
+  hamstring_right: 'thigh_right',
+  shin_left: 'leg_left',
+  calf_left: 'leg_left',
+  shin_right: 'leg_right',
+  calf_right: 'leg_right',
+};
+
+export function outlineRegion(r: BodyRegion): BodyRegion {
+  return OUTLINE_PARENT[r] ?? r;
+}
 
 export const DAY_MODES = ['rest', 'gentle', 'steady', 'good', 'full'] as const;
 export type DayMode = (typeof DAY_MODES)[number];
