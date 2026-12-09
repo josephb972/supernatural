@@ -1,4 +1,4 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { Text } from './Text';
 import { makeStyles } from './theme';
@@ -9,6 +9,8 @@ type Props<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel: string;
+  /** At or above this system font scale the options stack vertically so labels never truncate. */
+  stackAt?: number;
 };
 
 export function SegmentedControl<T extends string>({
@@ -16,10 +18,17 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  stackAt = STACK_AT,
 }: Props<T>) {
   const styles = useStyles();
+  const { fontScale } = useWindowDimensions();
+  const stacked = fontScale >= stackAt;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={styles.row}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={accessibilityLabel}
+      style={[styles.row, stacked && styles.stacked]}
+    >
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -41,6 +50,8 @@ export function SegmentedControl<T extends string>({
   );
 }
 
+const STACK_AT = 1.5;
+
 const useStyles = makeStyles((c) => ({
   row: {
     flexDirection: 'row',
@@ -50,6 +61,7 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.surface,
     padding: 2,
   },
+  stacked: { flexDirection: 'column', borderRadius: radius.md },
   seg: {
     flex: 1,
     minHeight: MIN_TOUCH,

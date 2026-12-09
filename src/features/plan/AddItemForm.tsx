@@ -4,17 +4,18 @@ import { StyleSheet, Switch, TextInput, View } from 'react-native';
 import { PLAN_DEMANDS, type DayString, type PlanDemand } from '@/db/models';
 import { useRepositories } from '@/lib/repositories';
 import {
+  BottomSheet,
   Button,
-  Card,
-  colors,
   Dropdown,
   fontFamily,
   fontSize,
+  makeStyles,
   MIN_TOUCH,
   radius,
   SegmentedControl,
   space,
   Text,
+  useTheme,
 } from '@/ui';
 
 import { addItemStrings as t } from './strings';
@@ -32,8 +33,29 @@ const EFFORT = [
   { value: '4', label: t.effort.veryHeavy },
 ] as const;
 
-/** Manual items, so the app is fully usable without a calendar. */
+const useStyles = makeStyles((c) => ({
+  input: {
+    minHeight: MIN_TOUCH,
+    borderWidth: 2,
+    borderColor: c.controlBorder,
+    borderRadius: radius.sm,
+    backgroundColor: c.surface,
+    paddingHorizontal: space.md,
+    fontFamily: fontFamily.regular,
+    fontSize: fontSize.body,
+    color: c.ink,
+  },
+}));
+
+const local = StyleSheet.create({
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: MIN_TOUCH },
+  grow: { flex: 1 },
+});
+
+/** Manual items, so the app is fully usable without a calendar. Opens as a bottom sheet. */
 export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { planItems } = useRepositories();
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
@@ -41,10 +63,6 @@ export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => v
   const [demand, setDemand] = useState<PlanDemand>('attention');
   const [essential, setEssential] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-
-  if (!open) {
-    return <Button variant="secondary" title={t.open} onPress={() => setOpen(true)} />;
-  }
 
   async function add() {
     const name = title.trim();
@@ -74,75 +92,67 @@ export function AddItemForm({ day, onAdded }: { day: DayString; onAdded: () => v
   }
 
   return (
-    <Card>
-      <Text accessibilityRole="header" bold>
-        {t.heading}
-      </Text>
-      <TextInput
-        value={title}
-        onChangeText={(v) => {
-          setTitle(v);
-          setMessage(null);
-        }}
-        accessibilityLabel={t.titleLabel}
-        placeholder={t.titlePlaceholder}
-        placeholderTextColor={colors.muted}
-        style={styles.input}
-        maxFontSizeMultiplier={2}
-      />
-      <Dropdown
-        label={t.demandLabel}
-        options={DEMAND_OPTIONS}
-        value={demand}
-        onChange={setDemand}
-      />
-      {demand !== 'rest' && (
-        <>
-          <Text size="small" tone="muted">
-            {t.effortHint}
-          </Text>
-          <SegmentedControl
-            accessibilityLabel={t.effortLabel}
-            value={effort}
-            options={EFFORT}
-            onChange={setEffort}
-          />
-        </>
-      )}
-      <View style={styles.switchRow}>
-        <Text style={styles.grow}>{t.essential}</Text>
-        <Switch
-          accessibilityRole="switch"
-          accessibilityLabel={t.essential}
-          value={essential}
-          onValueChange={setEssential}
-          trackColor={{ false: colors.controlBorder, true: colors.teal }}
-          thumbColor={colors.surface}
+    <>
+      <Button variant="secondary" title={t.open} icon="plus" onPress={() => setOpen(true)} />
+      <BottomSheet
+        visible={open}
+        onClose={() => setOpen(false)}
+        title={t.heading}
+        footer={
+          <>
+            <Button title={t.add} onPress={() => void add()} />
+            <Button title={t.cancel} variant="quiet" onPress={() => setOpen(false)} />
+          </>
+        }
+      >
+        <TextInput
+          value={title}
+          onChangeText={(v) => {
+            setTitle(v);
+            setMessage(null);
+          }}
+          accessibilityLabel={t.titleLabel}
+          placeholder={t.titlePlaceholder}
+          placeholderTextColor={colors.muted}
+          style={styles.input}
+          maxFontSizeMultiplier={2}
         />
-      </View>
-      {message && (
-        <Text accessibilityRole="alert" tone="severe" bold>
-          {message}
-        </Text>
-      )}
-      <Button title={t.add} onPress={() => void add()} />
-      <Button title={t.cancel} variant="quiet" onPress={() => setOpen(false)} />
-    </Card>
+        <Dropdown
+          label={t.demandLabel}
+          options={DEMAND_OPTIONS}
+          value={demand}
+          onChange={setDemand}
+        />
+        {demand !== 'rest' && (
+          <>
+            <Text size="small" tone="muted">
+              {t.effortHint}
+            </Text>
+            <SegmentedControl
+              accessibilityLabel={t.effortLabel}
+              value={effort}
+              options={EFFORT}
+              onChange={setEffort}
+            />
+          </>
+        )}
+        <View style={local.switchRow}>
+          <Text style={local.grow}>{t.essential}</Text>
+          <Switch
+            accessibilityRole="switch"
+            accessibilityLabel={t.essential}
+            value={essential}
+            onValueChange={setEssential}
+            trackColor={{ false: colors.controlBorder, true: colors.teal }}
+            thumbColor={colors.surface}
+          />
+        </View>
+        {message && (
+          <Text accessibilityRole="alert" tone="severe" bold>
+            {message}
+          </Text>
+        )}
+      </BottomSheet>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  input: {
-    minHeight: MIN_TOUCH,
-    borderWidth: 2,
-    borderColor: colors.controlBorder,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
-    paddingHorizontal: space.md,
-    color: colors.ink,
-    fontFamily: fontFamily.regular,
-    fontSize: fontSize.body,
-  },
-  switchRow: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, gap: space.md },
-  grow: { flex: 1 },
-});

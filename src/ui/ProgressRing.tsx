@@ -13,6 +13,8 @@ type Props = {
   caption: string;
   /** Spoken summary, e.g. "6 of 8 points used". */
   accessibilityLabel: string;
+  /** Optional spoken value, e.g. "6 of 8 points planned". */
+  valueText?: string;
   size?: number;
   /** Past the limit: ring turns the severe accent (the caption must say so in words). */
   over?: boolean;
@@ -30,6 +32,7 @@ export function ProgressRing({
   value,
   caption,
   accessibilityLabel,
+  valueText,
   size = 120,
   over = false,
 }: Props) {
@@ -42,7 +45,9 @@ export function ProgressRing({
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      accessibilityValue={
+        valueText ? { text: valueText } : { min: 0, max: 100, now: Math.round(p * 100) }
+      }
       style={[styles.wrap, { width: size, height: size }]}
     >
       <Svg width={size} height={size} importantForAccessibility="no-hide-descendants">

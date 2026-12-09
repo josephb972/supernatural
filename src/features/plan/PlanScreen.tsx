@@ -1,39 +1,57 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DAY_MODES, type DayMode } from '@/db/models';
-import { splitBudget, usageByDemand } from './demandBudget';
-import { formatClock, formatDayLong } from '@/lib/dates';
 import { useCalendar } from '@/lib/calendar/context';
+import { formatClock, formatDayLong } from '@/lib/dates';
 import { useNow, useRepositories, useToday } from '@/lib/repositories';
 import {
   Button,
   Card,
-  colors,
+  EmptyState,
+  Icon,
+  type IconName,
+  makeStyles,
+  MIN_TOUCH,
+  ProgressRing,
   radius,
+  Screen,
+  SectionHeader,
   SegmentedControl,
+  SkeletonList,
+  Snackbar,
   space,
   Tag,
   Text,
+  TopAppBar,
+  useTheme,
   type TagKind,
 } from '@/ui';
 
+import { AddItemForm } from './AddItemForm';
+import { getChoice, type CalendarChoice } from './calendarSync';
+import { splitBudget, usageByDemand } from './demandBudget';
+import { loadDone, setDone } from './done';
 import { lowerMode, type PlannedItem } from './engine';
 import { MODE_NAME, MODE_SHORT } from './modes';
 import { buildPlan, withLightenFrom, withMode, withPinned, type BuiltPlan } from './service';
-import { AddItemForm } from './AddItemForm';
-import { getChoice, type CalendarChoice } from './calendarSync';
 import { calendarStrings as cal, planStrings as t } from './strings';
+import { nowPosition } from './timeline';
 
 type Props = {
   /** Opens the check-in when there is none yet today. */
   onOpenCheckIn: () => void;
   /** Opens the calendar explainer. */
   onOpenCalendar?: () => void;
+  /** Shows the floating Log pain button when given. */
+  onLogPain?: () => void;
 };
 
-const BAR_HEIGHT = 14;
 const ORDER_SIZE = 32;
+const RAIL_W = 32;
+const LINE_W = 3;
+const NOW_DOT = 16;
+const BAR_HEIGHT = 12;
 
 function tagFor(i: PlannedItem): TagKind {
   if (i.synthetic) return 'essential';
@@ -50,16 +68,80 @@ const TAG_LABEL: Record<TagKind, string> = {
   bonus: 'Bonus',
 };
 
-export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
+const DEMAND_ICON: Record<PlannedItem['demand'], IconName> = {
+  physical: 'effortPhysical',
+  attention: 'effortAttention',
+  emotional: 'effortEmotional',
+  rest: 'effortRest',
+};
+
+const useStyles = makeStyles((c) => ({
+  step: {
+    width: ORDER_SIZE,
+    height: ORDER_SIZE,
+    borderRadius: ORDER_SIZE / 2,
+    backgroundColor: c.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDone: { backgroundColor: c.tealContainer, borderWidth: 2, borderColor: c.tealText },
+  line: { width: LINE_W, flex: 1, backgroundColor: c.border },
+  nowDot: {
+    width: NOW_DOT,
+    height: NOW_DOT,
+    backgroundColor: c.amber,
+    borderWidth: 2,
+    borderColor: c.ink,
+    transform: [{ rotate: '45deg' }],
+  },
+  nowText: { color: c.ink },
+  track: {
+    height: BAR_HEIGHT,
+    borderRadius: radius.pill,
+    backgroundColor: c.surfaceHigh,
+    overflow: 'hidden',
+  },
+  fill: { height: '100%', backgroundColor: c.tealText },
+  fillOver: { backgroundColor: c.severeText },
+  doneBtn: {
+    minWidth: MIN_TOUCH,
+    minHeight: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+}));
+
+const local = StyleSheet.create({
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  budgetRow: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
+  grow: { flex: 1, gap: space.xs },
+  timelineRow: { flexDirection: 'row', gap: space.md },
+  rail: { width: RAIL_W, alignItems: 'center' },
+  nowRow: { flexDirection: 'row', gap: space.md, alignItems: 'center', minHeight: MIN_TOUCH / 2 },
+  nowRail: { width: RAIL_W, alignItems: 'center', justifyContent: 'center' },
+  itemCard: { flex: 1, marginBottom: space.md },
+  itemTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  itemBody: { flex: 1, gap: space.xs },
+  itemMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.sm },
+  metaCost: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  demandRow: { gap: space.xs },
+  sectionGap: { gap: space.md },
+  movedHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  gap: { gap: space.md },
+});
+
+export function PlanScreen({ onOpenCheckIn, onOpenCalendar, onLogPain }: Props) {
   const repos = useRepositories();
   const now = useNow();
   const port = useCalendar();
   const [choice, setChoiceState] = useState<CalendarChoice>(null);
   const today = useToday();
   const [built, setBuilt] = useState<BuiltPlan | null>(null);
+  const [done, setDoneState] = useState<ReadonlySet<string>>(new Set());
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [movedOpen, setMovedOpen] = useState(true);
 
   const run = useCallback(
     async (patch?: Parameters<typeof buildPlan>[2], then?: string) => {
@@ -80,11 +162,15 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    buildPlan(repos, today, undefined, port)
-      .then(async (b) => {
-        const c = await getChoice(repos);
+    Promise.all([
+      buildPlan(repos, today, undefined, port),
+      getChoice(repos),
+      loadDone(repos, today),
+    ])
+      .then(([b, c, d]) => {
         if (cancelled) return;
         setChoiceState(c);
+        setDoneState(d);
         setBuilt(b);
       })
       .catch(() => {
@@ -95,21 +181,40 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
     };
   }, [repos, today, port]);
 
+  async function toggleDone(item: PlannedItem) {
+    setDoneState(await setDone(repos, today, item.id, !done.has(item.id)));
+  }
+
+  const header = <TopAppBar eyebrow={formatDayLong(today)} title={t.title} />;
+  const fab = onLogPain
+    ? { label: t.logPain, icon: 'plus' as const, onPress: onLogPain }
+    : undefined;
+
   if (failed) {
     return (
-      <Screen>
+      <Screen header={header} fab={fab}>
         <Text accessibilityRole="alert">{t.loadError}</Text>
         <Button title={t.retry} onPress={() => void run()} />
       </Screen>
     );
   }
-  if (!built) return <Screen>{null}</Screen>;
+  if (!built) {
+    return (
+      <Screen header={header} fab={fab}>
+        <SkeletonList rows={4} />
+      </Screen>
+    );
+  }
 
   if (built.kind === 'no-checkin') {
     return (
-      <Screen>
-        <Header subtitle={t.noCheckIn} />
-        <Button title={t.openCheckIn} onPress={onOpenCheckIn} />
+      <Screen header={header} fab={fab}>
+        <EmptyState
+          title={t.noCheckInTitle}
+          body={t.noCheckIn}
+          actionLabel={t.openCheckIn}
+          onAction={onOpenCheckIn}
+        />
       </Screen>
     );
   }
@@ -119,11 +224,11 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
   const demandUse = usageByDemand(result.items, pools);
   const physicalMore = pools.physical > pools.attention;
   const mindMore = pools.attention > pools.physical;
-  const pct = Math.min(100, Math.round((result.used / result.budget) * 100));
+  const nowAt = nowPosition(result.items, now());
 
   return (
-    <Screen>
-      <Header subtitle={t.subtitle(MODE_NAME[result.mode])} />
+    <Screen header={header} fab={fab}>
+      <Text tone="muted">{t.subtitle(MODE_NAME[result.mode])}</Text>
 
       <SegmentedControl<DayMode>
         accessibilityLabel={t.modeSwitch}
@@ -133,63 +238,35 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
       />
 
       <Card>
-        <View style={styles.rowBetween}>
-          <Text bold>{t.budget}</Text>
-          <Text bold>{t.budgetValue(result.used, result.budget)}</Text>
-        </View>
-        <View
-          accessible
-          accessibilityRole="progressbar"
-          accessibilityLabel={t.budget}
-          accessibilityValue={{ text: t.budgetValue(result.used, result.budget) }}
-          style={styles.track}
-        >
-          <View style={[styles.fill, { width: `${pct}%` }]} />
-        </View>
-        {result.reserve > 0 && (
-          <Text size="small" tone="muted">
-            {t.reserve(result.reserve)}
-          </Text>
-        )}
-      </Card>
-
-      <Card>
-        <Text accessibilityRole="header" bold>
-          {t.demandHeading}
-        </Text>
-        {demandUse.map((u) => {
-          const name = t.demandNames[u.demand];
-          const pct =
-            u.pool > 0 ? Math.min(100, Math.round((u.used / u.pool) * 100)) : u.used > 0 ? 100 : 0;
-          const text =
-            t.demandUse(name, u.used, u.pool) + (u.over > 0 ? `, ${t.demandOver(u.over)}` : '');
-          return (
-            <View key={u.demand} style={styles.demandRow}>
-              <Text accessible accessibilityLabel={text} bold={u.over > 0}>
-                {text}
+        <View style={local.budgetRow}>
+          <ProgressRing
+            progress={result.budget > 0 ? result.used / result.budget : 0}
+            over={result.used > result.budget}
+            value={String(result.used)}
+            caption={`of ${result.budget} points`}
+            accessibilityLabel={t.budget}
+            valueText={t.budgetValue(result.used, result.budget)}
+            size={104}
+          />
+          <View style={local.grow}>
+            <Text bold>{t.budget}</Text>
+            <Text bold>{t.budgetValue(result.used, result.budget)}</Text>
+            {result.reserve > 0 && (
+              <Text size="small" tone="muted">
+                {t.reserve(result.reserve)}
               </Text>
-              <View
-                accessible
-                accessibilityRole="progressbar"
-                accessibilityLabel={name}
-                accessibilityValue={{ text }}
-                style={styles.trackSmall}
-              >
-                <View style={[styles.fill, u.over > 0 && styles.fillOver, { width: `${pct}%` }]} />
-              </View>
-            </View>
-          );
-        })}
-        <Text size="small" tone="muted">
-          {t.demandSplit(physicalMore, mindMore)}
-        </Text>
+            )}
+          </View>
+        </View>
       </Card>
 
-      <Card tone="accent">
-        <Text accessibilityRole="header" size="small" bold tone="onTeal">
+      <DemandCard demandUse={demandUse} physicalMore={physicalMore} mindMore={mindMore} />
+
+      <Card tone="hero">
+        <Text accessibilityRole="header" size="small" bold tone="onTealContainer">
           {t.whyHeading}
         </Text>
-        <Text tone="onTeal">{result.why}</Text>
+        <Text tone="onTealContainer">{result.why}</Text>
       </Card>
 
       {result.notes.length > 0 && (
@@ -203,46 +280,63 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
         </Card>
       )}
 
-      <Text accessibilityRole="header" size="large" bold>
-        {t.today}
-      </Text>
-      {result.items.length === 0 ? (
-        <Text tone="muted">{t.empty}</Text>
-      ) : (
-        <>
-          <Text size="small" tone="muted">
-            {t.orderHint}
-          </Text>
-          {result.items.map((i, n) => (
-            <ItemRow key={i.id} item={i} order={n + 1} />
-          ))}
-        </>
-      )}
+      <View style={local.sectionGap}>
+        <SectionHeader title={t.today} />
+        {result.items.length === 0 ? (
+          <Text tone="muted">{t.empty}</Text>
+        ) : (
+          <>
+            <Text size="small" tone="muted">
+              {t.orderHint}
+            </Text>
+            <View>
+              {result.items.map((i, n) => (
+                <View key={i.id}>
+                  {n === nowAt && <NowMarker time={formatClock(now())} />}
+                  <ItemRow
+                    item={i}
+                    order={n + 1}
+                    last={n === result.items.length - 1 && nowAt < result.items.length}
+                    done={done.has(i.id)}
+                    onToggleDone={() => void toggleDone(i)}
+                  />
+                </View>
+              ))}
+              {nowAt === result.items.length && <NowMarker time={formatClock(now())} />}
+            </View>
+          </>
+        )}
+      </View>
 
       {result.moved.length > 0 && (
-        <>
-          <Text accessibilityRole="header" size="large" bold>
-            {t.movedHeading}
-          </Text>
-          {result.moved.map((m) => (
-            <Card key={m.id}>
-              <Text bold>{m.title}</Text>
-              <Text>
-                {t.movedTo(
-                  formatDayLong(m.day ?? ''),
-                  m.startAt === null ? null : formatClock(m.startAt),
-                )}
-              </Text>
-              <Button
-                variant="secondary"
-                title={t.undo}
-                accessibilityLabel={t.undoLabel(m.title)}
-                disabled={busy}
-                onPress={() => void run(withPinned(m.id), t.undone(m.title))}
-              />
-            </Card>
-          ))}
-        </>
+        <View style={local.sectionGap}>
+          <View style={local.movedHead}>
+            <Text variant="title" accessibilityRole="header">
+              {t.movedHeading}
+            </Text>
+            <MovedToggle open={movedOpen} onPress={() => setMovedOpen((o) => !o)} />
+          </View>
+          {!movedOpen && <Text tone="muted">{t.movedCount(result.moved.length)}</Text>}
+          {movedOpen &&
+            result.moved.map((m) => (
+              <Card key={m.id}>
+                <Text bold>{m.title}</Text>
+                <Text>
+                  {t.movedTo(
+                    formatDayLong(m.day ?? ''),
+                    m.startAt === null ? null : formatClock(m.startAt),
+                  )}
+                </Text>
+                <Button
+                  variant="secondary"
+                  title={t.undo}
+                  accessibilityLabel={t.undoLabel(m.title)}
+                  disabled={busy}
+                  onPress={() => void run(withPinned(m.id), t.undone(m.title))}
+                />
+              </Card>
+            ))}
+        </View>
       )}
 
       <AddItemForm day={today} onAdded={() => void run()} />
@@ -256,11 +350,7 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
       {built.calendar === 'revoked' && <Text tone="muted">{cal.revoked}</Text>}
       {built.calendar === 'error' && <Text tone="muted">{cal.failed}</Text>}
 
-      {message && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" bold tone="teal">
-          {message}
-        </Text>
-      )}
+      {message && <Snackbar message={message} onDismiss={() => setMessage(null)} />}
 
       <Button
         variant="secondary"
@@ -279,96 +369,160 @@ export function PlanScreen({ onOpenCheckIn, onOpenCalendar }: Props) {
   );
 }
 
-function Screen({ children }: { children?: React.ReactNode }) {
+function DemandCard({
+  demandUse,
+  physicalMore,
+  mindMore,
+}: {
+  demandUse: ReturnType<typeof usageByDemand>;
+  physicalMore: boolean;
+  mindMore: boolean;
+}) {
+  const styles = useStyles();
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {children}
-    </ScrollView>
+    <Card>
+      <Text accessibilityRole="header" bold>
+        {t.demandHeading}
+      </Text>
+      {demandUse.map((u) => {
+        const name = t.demandNames[u.demand];
+        const pct =
+          u.pool > 0 ? Math.min(100, Math.round((u.used / u.pool) * 100)) : u.used > 0 ? 100 : 0;
+        const text =
+          t.demandUse(name, u.used, u.pool) + (u.over > 0 ? `, ${t.demandOver(u.over)}` : '');
+        return (
+          <View key={u.demand} style={local.demandRow}>
+            <Text accessible accessibilityLabel={text} bold={u.over > 0}>
+              {text}
+            </Text>
+            <View
+              accessible
+              accessibilityRole="progressbar"
+              accessibilityLabel={name}
+              accessibilityValue={{ text }}
+              style={styles.track}
+            >
+              <View style={[styles.fill, u.over > 0 && styles.fillOver, { width: `${pct}%` }]} />
+            </View>
+          </View>
+        );
+      })}
+      <Text size="small" tone="muted">
+        {t.demandSplit(physicalMore, mindMore)}
+      </Text>
+    </Card>
   );
 }
 
-function Header({ subtitle }: { subtitle: string }) {
+function MovedToggle({ open, onPress }: { open: boolean; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
-    <View style={styles.header}>
-      <Text accessibilityRole="header" size="title" bold>
-        {t.title}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={open ? t.movedHide : t.movedShow}
+      accessibilityState={{ expanded: open }}
+      onPress={onPress}
+      style={styles.doneBtn}
+    >
+      <Icon name={open ? 'chevronUp' : 'chevronDown'} color={colors.ink} />
+    </Pressable>
+  );
+}
+
+/** A diamond on the rail plus the word "Now": shape and text, never colour alone. */
+function NowMarker({ time }: { time: string }) {
+  const styles = useStyles();
+  return (
+    <View accessible accessibilityLabel={t.nowLabel(time)} style={local.nowRow}>
+      <View style={local.nowRail}>
+        <View style={styles.nowDot} />
+      </View>
+      <Text size="small" bold style={styles.nowText}>
+        {`${t.now} · ${time}`}
       </Text>
-      <Text tone="muted">{subtitle}</Text>
     </View>
   );
 }
 
-function ItemRow({ item, order }: { item: PlannedItem; order: number }) {
+function ItemRow({
+  item,
+  order,
+  last,
+  done,
+  onToggleDone,
+}: {
+  item: PlannedItem;
+  order: number;
+  last: boolean;
+  done: boolean;
+  onToggleDone: () => void;
+}) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const tag = tagFor(item);
   const cost =
     item.costPoints !== item.originalCost
       ? `${t.points(item.costPoints)} (${t.wasPoints(item.originalCost)})`
       : t.points(item.costPoints);
-  const label = [t.step(order), item.title, item.note, TAG_LABEL[tag], cost]
+  const label = [
+    t.step(order),
+    item.title,
+    item.note,
+    TAG_LABEL[tag],
+    cost,
+    done ? t.doneNote : null,
+  ]
     .filter(Boolean)
     .join(', ');
   return (
-    <Card accessible accessibilityLabel={label} style={styles.item}>
-      <View accessible={false} style={styles.order}>
-        <Text bold tone="onTeal">
-          {String(order)}
-        </Text>
+    <View style={local.timelineRow}>
+      <View style={local.rail}>
+        <View style={[styles.step, done && styles.stepDone]}>
+          {done ? (
+            <Icon name="check" size={18} color={colors.tealText} />
+          ) : (
+            <Text bold tone="onTeal">
+              {String(order)}
+            </Text>
+          )}
+        </View>
+        {!last ? <View style={styles.line} /> : null}
       </View>
-      <View style={styles.itemBody}>
-        <Text bold>{item.title}</Text>
-        {item.note && (
-          <Text size="small" tone="muted">
-            {item.note}
-          </Text>
-        )}
-      </View>
-      <View style={styles.itemEnd}>
-        <Tag kind={tag} />
-        <Text size="small" tone="muted">
-          {cost}
-        </Text>
-      </View>
-    </Card>
+      <Card style={local.itemCard}>
+        <View style={local.itemTop}>
+          <View accessible accessibilityLabel={label} style={local.itemBody}>
+            <Text bold>{item.title}</Text>
+            {item.note && (
+              <Text size="small" tone="muted">
+                {item.note}
+              </Text>
+            )}
+            <View style={local.itemMeta}>
+              <Tag kind={tag} />
+              <View style={local.metaCost}>
+                <Icon name={DEMAND_ICON[item.demand]} size={16} color={colors.muted} />
+                <Text size="small" tone="muted">
+                  {cost}
+                </Text>
+              </View>
+            </View>
+          </View>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityLabel={t.doneLabel(item.title)}
+            accessibilityState={{ checked: done }}
+            onPress={onToggleDone}
+            style={styles.doneBtn}
+          >
+            <Icon
+              name={done ? 'checkCircle' : 'circleOutline'}
+              size={28}
+              color={done ? colors.tealText : colors.controlBorder}
+            />
+          </Pressable>
+        </View>
+      </Card>
+    </View>
   );
 }
-
-/** Room under the content so the floating Log pain button never covers the last item. */
-const FAB_CLEARANCE = 112;
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.xxl, paddingBottom: FAB_CLEARANCE, gap: space.lg },
-  header: { gap: space.xs },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  track: {
-    height: BAR_HEIGHT,
-    borderRadius: radius.pill,
-    backgroundColor: colors.border,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    overflow: 'hidden',
-  },
-  fill: { height: '100%', backgroundColor: colors.teal },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
-  order: {
-    width: ORDER_SIZE,
-    height: ORDER_SIZE,
-    borderRadius: ORDER_SIZE / 2,
-    backgroundColor: colors.teal,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  demandRow: { gap: space.xs },
-  trackSmall: {
-    height: BAR_HEIGHT - 4,
-    borderRadius: radius.pill,
-    backgroundColor: colors.border,
-    borderWidth: 1,
-    borderColor: colors.controlBorder,
-    overflow: 'hidden',
-  },
-  fillOver: { backgroundColor: colors.severe },
-  itemBody: { flex: 1, gap: space.xs },
-  itemEnd: { alignItems: 'flex-end', gap: space.xs },
-});

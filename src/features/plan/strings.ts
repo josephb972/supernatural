@@ -36,6 +36,16 @@ export const planStrings = {
       : mindMore && !physicalMore
         ? 'Your mind has more to give than your body today, so attention and emotional tasks get more points.'
         : 'Body and mind feel about the same today, so points are shared evenly.',
+  noCheckInTitle: 'No check-in yet today',
+  done: 'Done',
+  doneLabel: (title: string) => `Done: ${title}`,
+  doneNote: 'Done',
+  now: 'Now',
+  nowLabel: (time: string) => `Now, ${time}`,
+  movedHide: 'Hide moved items',
+  movedShow: 'Show moved items',
+  movedCount: (n: number) => (n === 1 ? '1 item moved' : `${n} items moved`),
+  logPain: 'Log pain',
   demandNames: { physical: 'Physical', attention: 'Attention', emotional: 'Emotional' },
 } as const;
 

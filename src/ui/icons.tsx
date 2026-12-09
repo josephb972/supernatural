@@ -16,6 +16,8 @@ const GLYPH = {
   plus: 'plus',
   minus: 'minus',
   check: 'check',
+  checkCircle: 'check-circle',
+  circleOutline: 'checkbox-blank-circle-outline',
   close: 'close',
   back: 'arrow-left',
   forward: 'arrow-right',
