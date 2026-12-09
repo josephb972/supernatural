@@ -5,6 +5,7 @@ All notable changes to Lumen. Format: [Keep a Changelog](https://keepachangelog.
 ## [Unreleased] 1.0.0 (first release, not yet submitted)
 
 ### Added
+- Body drawings (front and back) behind the pain log map, with tap targets placed on the body parts.
 - Morning check-in (energy, body, mind) that picks a Rest, Gentle, Steady, Good or Full day.
 - Pain log in under 30 seconds: body map or list, quick Mild / Moderate / Severe, "Same as last time", notes, calm crisis support if a note mentions self-harm.
 - Energy-based plan engine and Plan screen: items are moved or shortened, never deleted; undo; "Lighten the rest of today".

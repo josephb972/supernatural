@@ -21,16 +21,13 @@ const CX = MAP_WIDTH / 2;
 const L = 80; // person's side offsets from the centre line
 const OUT = 112;
 
+type SidedPart = 'shoulder' | 'arm' | 'hand' | 'hip' | 'thigh' | 'knee' | 'leg' | 'ankle' | 'foot';
+
 /**
  * Left/right are the person's own. Seen from the front, their left is on the viewer's right;
  * seen from the back, their left is on the viewer's left.
  */
-function sided(
-  part: 'shoulder' | 'arm' | 'hand' | 'hip' | 'thigh' | 'knee' | 'leg' | 'ankle' | 'foot',
-  view: BodyView,
-  y: number,
-  dx: number,
-): Spot[] {
+function sided(part: SidedPart, view: BodyView, y: number, dx: number): Spot[] {
   const leftX = view === 'front' ? CX + dx : CX - dx;
   const rightX = view === 'front' ? CX - dx : CX + dx;
   return [
@@ -39,7 +36,11 @@ function sided(
   ];
 }
 
-export function spotsFor(view: BodyView): Spot[] {
+/**
+ * Positions on the simple outline drawn in the one-page PDF summary (see `SILHOUETTE`).
+ * The app's own map uses the body drawings instead: see `spotsFor`.
+ */
+export function outlineSpotsFor(view: BodyView): Spot[] {
   const common: Spot[] = [
     { region: 'head', x: CX, y: 28 },
     { region: 'neck', x: CX, y: 128 },
@@ -64,6 +65,62 @@ export function spotsFor(view: BodyView): Spot[] {
         ...common,
         { region: 'upper_back', x: CX, y: 190, w: 96 },
         { region: 'lower_back', x: CX, y: 248, w: 96 },
+      ];
+}
+
+/**
+ * Positions on the neutral body drawings (`assets/body/neutral-front.webp` and `neutral-back.webp`).
+ * Both drawings are cropped to the same 300 x 612 map, so these numbers are measured on the
+ * pictures themselves. Each part is [y, distance from the centre line]. The front and back
+ * drawings differ (thighs sit closer together from behind), so they have their own tables.
+ * If the artwork is ever redrawn, re-measure these and nothing else needs to change.
+ */
+const IMAGE_PARTS: Record<BodyView, Record<SidedPart, readonly [number, number]>> = {
+  front: {
+    shoulder: [140, 68],
+    arm: [215, 74],
+    hand: [322, 92],
+    hip: [282, 38],
+    thigh: [348, 37],
+    knee: [420, 38],
+    leg: [478, 34],
+    ankle: [540, 27],
+    foot: [588, 35],
+  },
+  back: {
+    shoulder: [140, 68],
+    arm: [210, 72],
+    hand: [322, 92],
+    hip: [292, 40],
+    thigh: [372, 27],
+    knee: [437, 27],
+    leg: [490, 30],
+    ankle: [540, 26],
+    foot: [588, 36],
+  },
+};
+
+/** Tap targets on the body drawings. Left/right are the person's own, as in `sided`. */
+export function spotsFor(view: BodyView): Spot[] {
+  const parts = IMAGE_PARTS[view];
+  const pairs = (Object.keys(parts) as SidedPart[]).flatMap((part) =>
+    sided(part, view, parts[part][0], parts[part][1]),
+  );
+  return view === 'front'
+    ? [
+        { region: 'head', x: CX, y: 32 },
+        { region: 'jaw', x: CX, y: 80 },
+        { region: 'neck', x: CX, y: 128 },
+        { region: 'chest', x: CX, y: 178, w: 84 },
+        { region: 'abdomen', x: CX, y: 232, w: 84 },
+        ...pairs,
+      ]
+    : [
+        { region: 'head', x: CX, y: 32 },
+        { region: 'neck', x: CX, y: 100 },
+        { region: 'upper_back', x: CX, y: 178, w: 84 },
+        { region: 'lower_back', x: CX, y: 240, w: 84 },
+        ...pairs,
       ];
 }
 

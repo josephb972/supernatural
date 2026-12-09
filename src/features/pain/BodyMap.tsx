@@ -1,18 +1,19 @@
-import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Ellipse, Rect } from 'react-native-svg';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import type { BodyRegion } from '@/db/models';
 import { colors, space, Text } from '@/ui';
 
-import {
-  MAP_HEIGHT,
-  MAP_WIDTH,
-  MARKER,
-  SILHOUETTE,
-  spotsFor,
-  type BodyView,
-} from './bodyMapLayout';
+import { MAP_HEIGHT, MAP_WIDTH, MARKER, spotsFor, type BodyView } from './bodyMapLayout';
 import { regionLabel } from './form';
+
+/**
+ * The neutral body drawings. Pure decoration: no text in the pictures, and every region is also
+ * a button on top and an item in the list, so nothing depends on the artwork being exact.
+ */
+const BODY_IMAGES = {
+  front: require('../../../assets/body/neutral-front.webp'),
+  back: require('../../../assets/body/neutral-back.webp'),
+} as const;
 
 type Props = {
   view: BodyView;
@@ -36,7 +37,13 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
       importantForAccessibility="no-hide-descendants"
       testID="body-map"
     >
-      <Silhouette />
+      <Image
+        testID={`body-image-${view}`}
+        source={BODY_IMAGES[view]}
+        style={styles.image}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+      />
       {spots.map((s) => {
         const on = selected.includes(s.region);
         const w = Math.max(s.w ?? MARKER, MARKER);
@@ -66,29 +73,14 @@ export function BodyMap({ view, selected, strength, onToggle }: Props) {
 
 const DOT = 34;
 
-function Silhouette() {
-  const common = { fill: colors.keptSoft, stroke: colors.border, strokeWidth: 2 };
-  return (
-    <Svg width={MAP_WIDTH} height={MAP_HEIGHT} style={StyleSheet.absoluteFill}>
-      {SILHOUETTE.map((s, i) =>
-        s.kind === 'circle' ? (
-          <Circle key={i} cx={s.cx} cy={s.cy} r={s.r} {...common} />
-        ) : s.kind === 'rect' ? (
-          <Rect key={i} x={s.x} y={s.y} width={s.width} height={s.height} rx={s.rx} {...common} />
-        ) : (
-          <Ellipse key={i} cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} {...common} />
-        ),
-      )}
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
+  image: { position: 'absolute', top: 0, left: 0, width: MAP_WIDTH, height: MAP_HEIGHT },
   map: {
     width: MAP_WIDTH,
     height: MAP_HEIGHT,
     alignSelf: 'center',
     marginVertical: space.sm,
+    backgroundColor: colors.background,
   },
   spot: { position: 'absolute', height: MARKER, alignItems: 'center', justifyContent: 'center' },
   dot: {

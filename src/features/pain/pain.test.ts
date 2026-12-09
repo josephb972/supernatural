@@ -2,7 +2,14 @@ import type { PainEntry } from '@/db/models';
 
 import { BODY_REGIONS } from '@/db/models';
 
-import { spotsFor, MARKER, MAP_HEIGHT, MAP_WIDTH, type BodyView } from './bodyMapLayout';
+import {
+  outlineSpotsFor,
+  spotsFor,
+  MARKER,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  type BodyView,
+} from './bodyMapLayout';
 import {
   describeEntry,
   emptyForm,
@@ -126,7 +133,10 @@ describe('helpers', () => {
   });
 });
 
-describe('body map layout', () => {
+describe.each([
+  ['body drawings', spotsFor],
+  ['PDF outline', outlineSpotsFor],
+])('body map layout: %s', (_name, spotsFor) => {
   it.each<BodyView>(['front', 'back'])('%s view', (view) => {
     const spots = spotsFor(view);
     const regions = spots.map((s) => s.region);

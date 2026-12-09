@@ -92,6 +92,17 @@ describe('PainLogScreen', () => {
     expect(screen.queryByTestId('map-chest', { hidden: true })).toBeNull();
   });
 
+  it('shows the front drawing, then the back drawing, behind the markers', async () => {
+    await setup();
+    const frontSource = screen.getByTestId('body-image-front', { hidden: true }).props.source;
+    expect(screen.queryByTestId('body-image-back', { hidden: true })).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: 'Back' }));
+    const back = screen.getByTestId('body-image-back', { hidden: true });
+    expect(back.props.source).not.toEqual(frontSource);
+    // The picture is decoration: the markers and the list carry the meaning.
+    expect(back.props.accessibilityIgnoresInvertColors).toBe(true);
+  });
+
   it('offers a list of regions as a non-visual alternative to the map', async () => {
     const { repos, onClose } = await setup();
     // The map is hidden from screen readers, the list is not.

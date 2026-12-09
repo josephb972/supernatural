@@ -5,7 +5,7 @@ import {
   MAP_HEIGHT,
   MAP_WIDTH,
   SILHOUETTE,
-  spotsFor,
+  outlineSpotsFor,
   type BodyView,
 } from '@/features/pain/bodyMapLayout';
 import { formatDate, formatDayLong } from '@/lib/dates';
@@ -55,7 +55,7 @@ function painMap(s: Summary): string {
   const counts = new Map(s.pain.regions.map((r) => [r.region, r.count]));
   const back = new Set<string>(BACK_ONLY_REGIONS);
   const fig = (view: BodyView, title: string) => {
-    const dots = spotsFor(view)
+    const dots = outlineSpotsFor(view)
       .filter((sp) => (view === 'back' ? back.has(sp.region) : !back.has(sp.region)))
       .filter((sp) => counts.has(sp.region))
       .map((sp) => {
